@@ -23,4 +23,3 @@ resources:
   - ./owncast/ks.yaml
   - ./bookboss/ks.yaml
   - ./deduparr/ks.yaml
-  - ./nostalgiatv/ks.yaml
