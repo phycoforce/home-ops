@@ -25,6 +25,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: immich
-    namespace: flux-system
   wait: false
   targetNamespace: services

@@ -24,6 +24,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: sonarr
-    namespace: flux-system
   wait: false
   targetNamespace: media

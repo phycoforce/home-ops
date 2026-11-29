@@ -11,7 +11,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: actions-runner-controller
-    namespace: flux-system
   wait: true
   targetNamespace: actions-runner-system
 ---
@@ -31,6 +30,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: actions-runner-controller
-    namespace: flux-system
   wait: false
   targetNamespace: actions-runner-system

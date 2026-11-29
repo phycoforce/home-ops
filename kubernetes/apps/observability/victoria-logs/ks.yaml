@@ -18,7 +18,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: victoria-logs
-    namespace: flux-system
   wait: false
   targetNamespace: observability
 ---
@@ -36,6 +35,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: victoria-logs
-    namespace: flux-system
   wait: false
   targetNamespace: observability

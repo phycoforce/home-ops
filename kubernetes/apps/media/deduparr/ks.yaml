@@ -11,6 +11,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: deduparr
-    namespace: flux-system
   wait: false
   targetNamespace: media

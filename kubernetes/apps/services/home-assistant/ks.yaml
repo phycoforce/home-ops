@@ -25,6 +25,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: home-assistant
-    namespace: flux-system
   wait: false
   targetNamespace: services

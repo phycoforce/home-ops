@@ -14,7 +14,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: miroir
-    namespace: flux-system
   wait: true
   targetNamespace: miroir-system
 ---
@@ -34,5 +33,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: miroir
-    namespace: flux-system
   wait: true
