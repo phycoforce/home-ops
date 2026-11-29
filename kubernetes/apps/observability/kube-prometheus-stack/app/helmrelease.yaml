@@ -172,6 +172,31 @@ spec:
                 for: 10m
                 labels:
                   severity: critical
+      kopiur-rules:
+        groups:
+          - name: kopiur
+            rules:
+              # The kopiur chart's rules cover backups, not verification. Every
+              # policy runs a quick verify nightly (components/kopiur/snapshotpolicy.yaml).
+              - alert: KopiurVerificationStale
+                annotations:
+                  summary: Kopiur has not verified the snapshots of {{ $labels.name }} in {{ $labels.namespace }} for over 2 days
+                expr: time() - max by (namespace, name) (kopiur_snapshot_verified_timestamp_seconds) > 2 * 86400
+                for: 1h
+                labels:
+                  severity: critical
+              # The verified timestamp only appears after a policy's first passing
+              # verify, so a policy that has never passed needs its own rule.
+              - alert: KopiurVerificationMissing
+                annotations:
+                  summary: Kopiur has never verified the snapshots of {{ $labels.policy }} in {{ $labels.namespace }}
+                expr: |-
+                  max by (namespace, policy) (kopiur_snapshotpolicy_last_backup_success)
+                  unless on (namespace, policy)
+                  label_replace(max by (namespace, name) (kopiur_snapshot_verified_timestamp_seconds), "policy", "$1", "name", "(.*)")
+                for: 1d
+                labels:
+                  severity: critical
       talos-logs-relay-rules:
         groups:
           - name: talos-logs-relay
