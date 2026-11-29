@@ -14,8 +14,6 @@ spec:
         nfs:
           server: aionios.internal
           path: /mnt/bionis/Kopiur
-  credentialProjection:
-    allowed: true
   encryption:
     passwordSecretRef:
       name: kopiur-nas-secret
@@ -39,6 +37,8 @@ spec:
       # applies twice: kopia caps the index-blobs cache at the same size.
       contentCacheSizeMb: 512
       metadataCacheSizeMb: 1024
+    podLabels:
+      app.kubernetes.io/name: kopiur-mover
   parameters:
     epoch:
       minDuration: 1h
