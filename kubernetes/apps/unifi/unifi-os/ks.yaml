@@ -12,6 +12,8 @@ spec:
       namespace: rook-ceph
     - name: runc-cgroup-rw
       namespace: kube-system
+    - name: multus-networks
+      namespace: network
   interval: 1h
   path: ./kubernetes/apps/unifi/unifi-os/app
   postBuild:

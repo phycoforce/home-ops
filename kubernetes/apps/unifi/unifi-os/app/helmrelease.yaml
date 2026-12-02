@@ -15,6 +15,17 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
+          annotations:
+            # The address and MAC the old network/unifi controller used, so the
+            # U7 Pro (192.168.0.13), which informs to
+            # http://192.168.0.241:8080/inform, reconnects without any change.
+            k8s.v1.cni.cncf.io/networks: |
+              [{
+                "name":"multus-mgt",
+                "namespace": "network",
+                "ips": ["192.168.0.241/24"],
+                "mac": "48:C3:71:81:39:77"
+              }]
           # Writable /sys/fs/cgroup so systemd can run as PID 1 without
           # privileged; see kube-system/runc-cgroup-rw.
           runtimeClassName: runc-cgroup-rw
@@ -47,9 +58,11 @@ spec:
         containers:
           app:
             image: *image
-            # The image sets container=docker, which tells systemd it is in a
-            # container. UOS_SYSTEM_IP is added at cutover, set to the address the
-            # AP informs to (#3393); UOS pushes it to devices as their inform host.
+            # The image sets container=docker, which tells systemd it is in a container.
+            env:
+              # UOS pushes this to devices as their inform host; it must be the
+              # Multus address above.
+              UOS_SYSTEM_IP: 192.168.0.241
             securityContext:
               # No privileged and no added capabilities. Privilege escalation
               # stays allowed because the UniFi services call sudo.
@@ -109,9 +122,7 @@ spec:
             protocol: UDP
     route:
       app:
-        # Temporary while the old controller owns unifi.${SECRET_DOMAIN}; it
-        # moves here at cutover (#3393).
-        hostnames: ["unifi-os.${SECRET_DOMAIN}"]
+        hostnames: ["unifi.${SECRET_DOMAIN}"]
         parentRefs:
           - name: envoy-internal
             namespace: network
