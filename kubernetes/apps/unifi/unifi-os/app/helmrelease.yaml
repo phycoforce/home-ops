@@ -24,13 +24,19 @@ spec:
           securityContext:
             seccompProfile:
               type: RuntimeDefault
+          # unifi-core polls a discovery client at host.docker.internal:11002,
+          # which is the podman host in Ubiquiti's own setup. Nothing provides it
+          # in a pod, so resolve it to the pod itself rather than the node.
+          hostAliases:
+            - ip: 127.0.0.1
+              hostnames: ["host.docker.internal"]
         initContainers:
           # unifi-core serves its UI certificate from the data volume. Install the
           # Let's Encrypt one before it starts; Reloader restarts the pod on renewal.
           install-cert:
             image: &image
-              repository: ghcr.io/chrissnell/unifi-os-server
-              tag: 5.1.42@sha256:2b6ff9666ed0bbdadf92e20d8e9c6b99080efab51d260d67a370e854950bf74f
+              repository: ghcr.io/lemker/unifi-os-server
+              tag: v1.8.0@sha256:c0136d42d238b9574d93676aada3f61971ffb6bcbe2a3050627a9fa7ced7c878
             command: ["/bin/sh", "-c"]
             args:
               - |
@@ -41,12 +47,9 @@ spec:
         containers:
           app:
             image: *image
-            env:
-              # The image doesn't set this. Without it systemd assumes bare metal
-              # and starts host-only units (smartd, fstrim, pstore, random-seed).
-              container: docker
-              # UOS_SYSTEM_IP is set at cutover to the address the AP informs to
-              # (#3393). UOS pushes it to devices as their inform host.
+            # The image sets container=docker, which tells systemd it is in a
+            # container. UOS_SYSTEM_IP is added at cutover, set to the address the
+            # AP informs to (#3393); UOS pushes it to devices as their inform host.
             securityContext:
               # No privileged and no added capabilities. Privilege escalation
               # stays allowed because the UniFi services call sudo.
