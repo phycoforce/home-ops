@@ -10,6 +10,7 @@ metadata:
     pod-security.kubernetes.io/enforce: baseline
   annotations:
     # The UniFi OS volume holds files of about a dozen service UIDs, so its
-    # kopia movers run as root. This opts in this namespace only.
+    # kopia movers run as root. The movers run centrally in kopiur-system,
+    # which carries the same opt-in; kopiur needs it on both namespaces.
     kopiur.home-operations.com/privileged-movers: "true"
     kustomize.toolkit.fluxcd.io/prune: disabled
