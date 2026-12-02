@@ -4,8 +4,4 @@ kind: Namespace
 metadata:
   name: _
   annotations:
-    # The nas ClusterRepository runs movers centrally in this namespace, so a
-    # root mover needs this opt-in here as well as on its workload namespace.
-    # Only workload namespaces carrying the same annotation (unifi) get one.
-    kopiur.home-operations.com/privileged-movers: "true"
     kustomize.toolkit.fluxcd.io/prune: disabled
