@@ -20,3 +20,29 @@ spec:
           dnsZones:
             - "${SECRET_DOMAIN}"
             - "${SECRET_DOMAIN_2}"
+---
+# The same issuer on Let's Encrypt's classic profile (90-day certificates), for
+# backends that reject short-lived ones. UniFi OS replaces any certificate that
+# expires within 7 days with a self-signed one, so a 160h shortlived certificate
+# never survives a restart there.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/clusterissuer_v1.json
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-production-classic
+spec:
+  acme:
+    profile: classic
+    privateKeySecretRef:
+      name: letsencrypt-production-classic
+    server: https://acme-v02.api.letsencrypt.org/directory
+    solvers:
+      - dns01:
+          cloudflare:
+            apiTokenSecretRef:
+              name: cloudflare-issuer-secret
+              key: CLOUDFLARE_DNS_TOKEN
+        selector:
+          dnsZones:
+            - "${SECRET_DOMAIN}"
+            - "${SECRET_DOMAIN_2}"

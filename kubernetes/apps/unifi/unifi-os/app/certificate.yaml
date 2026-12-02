@@ -1,0 +1,24 @@
+---
+# unifi-core validates /data/unifi-core/config/unifi-core.{crt,key} on every start
+# and replaces them with a self-signed certificate if they expire within 7 days or
+# won't load: it parses them with node-forge, which only handles RSA keys. Hence a
+# classic-profile (90-day) RSA certificate, not the shared shortlived ECDSA one.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: unifi-os
+spec:
+  secretName: unifi-os-certificate
+  issuerRef:
+    name: letsencrypt-production-classic
+    kind: ClusterIssuer
+  dnsNames:
+    - unifi.${SECRET_DOMAIN}
+  privateKey:
+    algorithm: RSA
+    size: 2048
+    rotationPolicy: Always
+  usages:
+    - digital signature
+    - key encipherment

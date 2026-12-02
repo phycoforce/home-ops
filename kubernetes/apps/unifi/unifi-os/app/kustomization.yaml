@@ -5,7 +5,7 @@ kind: Kustomization
 components:
   - ../../../../components/kopiur
 resources:
-  - ./externalsecret.yaml
+  - ./certificate.yaml
   - ./backendtlspolicy.yaml
   - ./backendtrafficpolicy.yaml
   - ./ocirepository.yaml

@@ -6,6 +6,8 @@ metadata:
   name: unifi-os
 spec:
   dependsOn:
+    - name: cert-manager
+      namespace: cert-manager
     - name: external-secrets
       namespace: security
     - name: rook-ceph-cluster

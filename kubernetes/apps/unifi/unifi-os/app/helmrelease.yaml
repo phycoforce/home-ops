@@ -192,7 +192,7 @@ spec:
               - path: /tmp
       cert:
         type: secret
-        name: unifi-os-tls
+        name: unifi-os-certificate
         advancedMounts:
           unifi-os:
             install-cert:
