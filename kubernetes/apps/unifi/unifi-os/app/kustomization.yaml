@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+components:
+  - ../../../../components/kopiur
+resources:
+  - ./externalsecret.yaml
+  - ./backendtlspolicy.yaml
+  - ./backendtrafficpolicy.yaml
+  - ./ocirepository.yaml
+  - ./helmrelease.yaml
+patches:
+  # Root movers (KOPIUR_PUID/PGID "0" in ks.yaml). privilegedMode adds back
+  # DAC_OVERRIDE for backups and CHOWN/DAC_OVERRIDE/FOWNER/FSETID for restores,
+  # so every service's files are read and restored with their original owners.
+  - target:
+      group: kopiur.home-operations.com
+      kind: (SnapshotPolicy|Restore)
+    patch: |-
+      - op: add
+        path: /spec/mover/securityContext/runAsNonRoot
+        value: false
+      - op: add
+        path: /spec/mover/privilegedMode
+        value: true

@@ -1,0 +1,15 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: _
+  labels:
+    # UniFi OS runs systemd and its services as root inside the pod, with the
+    # default capabilities only, which "baseline" permits. It still blocks
+    # privileged, hostPath and added capabilities such as SYS_ADMIN.
+    pod-security.kubernetes.io/enforce: baseline
+  annotations:
+    # The UniFi OS volume holds files of about a dozen service UIDs, so its
+    # kopia movers run as root. This opts in this namespace only.
+    kopiur.home-operations.com/privileged-movers: "true"
+    kustomize.toolkit.fluxcd.io/prune: disabled
