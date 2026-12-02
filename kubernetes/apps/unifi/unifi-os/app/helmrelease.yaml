@@ -9,6 +9,9 @@ spec:
     kind: OCIRepository
     name: unifi-os
   interval: 1h
+  # First boot can take up to 10 minutes (the startup probe allows that), longer
+  # than the default 5m Helm waits for the Deployment to become ready.
+  timeout: 15m
   values:
     controllers:
       unifi-os:
