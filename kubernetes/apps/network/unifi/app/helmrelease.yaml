@@ -12,6 +12,10 @@ spec:
   values:
     controllers:
       unifi:
+        # Stopped for the UniFi OS cutover (#3393): unifi/unifi-os takes over the
+        # 192.168.0.241 Multus address and MAC once this pod is gone. Kept, with
+        # its PVC, until decommission so a rollback is a revert.
+        replicas: 0
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
@@ -79,19 +83,6 @@ spec:
             enabled: true
             port: 10001
             protocol: UDP
-    route:
-      app:
-        hostnames: ["{{ .Release.Name }}.${SECRET_DOMAIN}"]
-        parentRefs:
-          - name: envoy-internal
-            namespace: network
-        rules:
-          - backendRefs:
-              - identifier: app
-                port: *port
-            timeouts:
-              request: 0s # websocket, never time out
-              backendRequest: 0s # websocket, never time out
     persistence:
       config:
         enabled: true
