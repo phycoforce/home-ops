@@ -153,6 +153,23 @@ content: |
   [plugins."io.containerd.cri.v1.runtime"]
     device_ownership_from_security_context = true
 ---
+# Second runc handler for pods that run systemd as PID 1 (UniFi OS Server), selected
+# per pod through the runc-cgroup-rw RuntimeClass. Only difference from the default
+# runc: cgroup_writable mounts /sys/fs/cgroup read-write, so systemd can create a
+# cgroup per service. cgroup2 is mounted with nsdelegate, so the container still
+# cannot change its own limits. A new handler does not inherit Talos's runc
+# settings, so base_runtime_spec and ShimCgroup repeat hack/cri-plugin.part.
+apiVersion: v1alpha1
+kind: CRICustomizationConfig
+name: runc-cgroup-rw
+content: |
+  [plugins."io.containerd.cri.v1.runtime".containerd.runtimes.runc-cgroup-rw]
+    runtime_type = "io.containerd.runc.v2"
+    base_runtime_spec = "/etc/cri/conf.d/base-spec.json"
+    cgroup_writable = true
+  [plugins."io.containerd.cri.v1.runtime".containerd.runtimes.runc-cgroup-rw.options]
+    ShimCgroup = "/podruntime/shim"
+---
 apiVersion: v1alpha1
 kind: KubeNodeConfig
 nodeIP:

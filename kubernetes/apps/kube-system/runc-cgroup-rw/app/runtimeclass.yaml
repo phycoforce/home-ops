@@ -1,0 +1,11 @@
+---
+# Pods with this class get a writable /sys/fs/cgroup, so systemd can run as PID 1
+# without privileged or extra capabilities. The handler is the runc-cgroup-rw
+# CRICustomizationConfig in talos/cluster.yaml.j2, which must be applied to every
+# node first. Only the unifi namespace may use it, see validatingadmissionpolicy.yaml.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/node.k8s.io/runtimeclass_v1.json
+apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata:
+  name: runc-cgroup-rw
+handler: runc-cgroup-rw
