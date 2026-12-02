@@ -1,0 +1,194 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: unifi-os
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: unifi-os
+  interval: 1h
+  values:
+    controllers:
+      unifi-os:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          # Writable /sys/fs/cgroup so systemd can run as PID 1 without
+          # privileged; see kube-system/runc-cgroup-rw.
+          runtimeClassName: runc-cgroup-rw
+          # systemd shuts down on SIGRTMIN+3 (the image's STOPSIGNAL); give
+          # MongoDB, PostgreSQL and RabbitMQ time to stop cleanly.
+          terminationGracePeriodSeconds: 180
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
+        initContainers:
+          # unifi-core serves its UI certificate from the data volume. Install the
+          # Let's Encrypt one before it starts; Reloader restarts the pod on renewal.
+          install-cert:
+            image: &image
+              repository: ghcr.io/chrissnell/unifi-os-server
+              tag: 5.1.42@sha256:2b6ff9666ed0bbdadf92e20d8e9c6b99080efab51d260d67a370e854950bf74f
+            command: ["/bin/sh", "-c"]
+            args:
+              - |
+                set -eu
+                install -d -m 0755 /data/unifi-core/config
+                install -m 0644 /certs/tls.crt /data/unifi-core/config/unifi-core.crt
+                install -m 0600 /certs/tls.key /data/unifi-core/config/unifi-core.key
+        containers:
+          app:
+            image: *image
+            env:
+              # The image doesn't set this. Without it systemd assumes bare metal
+              # and starts host-only units (smartd, fstrim, pstore, random-seed).
+              container: docker
+              # UOS_SYSTEM_IP is set at cutover to the address the AP informs to
+              # (#3393). UOS pushes it to devices as their inform host.
+            securityContext:
+              # No privileged and no added capabilities. Privilege escalation
+              # stays allowed because the UniFi services call sudo.
+              allowPrivilegeEscalation: true
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: &ping
+                    path: /api/ping
+                    port: 80
+                  periodSeconds: 10
+                  failureThreshold: 60 # first boot can take several minutes
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: *ping
+                  periodSeconds: 60
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: *ping
+                  periodSeconds: 15
+                  failureThreshold: 3
+            resources:
+              requests:
+                cpu: 500m
+                memory: 2Gi
+              limits:
+                # Includes the memory-backed emptyDirs below.
+                memory: 6Gi
+    service:
+      app:
+        type: LoadBalancer
+        externalTrafficPolicy: Local
+        annotations:
+          lbipam.cilium.io/ips: 10.0.20.241
+        ports:
+          https:
+            port: &port 443
+            protocol: HTTPS
+          inform:
+            port: 8080
+            protocol: TCP
+          speedtest:
+            port: 6789
+            protocol: TCP
+          stun:
+            port: 3478
+            protocol: UDP
+          syslog:
+            port: 5514
+            protocol: UDP
+    route:
+      app:
+        # Temporary while the old controller owns unifi.${SECRET_DOMAIN}; it
+        # moves here at cutover (#3393).
+        hostnames: ["unifi-os.${SECRET_DOMAIN}"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: *port
+            timeouts:
+              request: 0s # websocket, never time out
+              backendRequest: 0s # websocket, never time out
+    persistence:
+      # Ubiquiti's own volume layout for UniFi OS Server, on one PVC.
+      data:
+        existingClaim: unifi-os
+        advancedMounts:
+          unifi-os:
+            app:
+              - path: /data
+                subPath: data
+              - path: /persistent
+                subPath: persistent
+              - path: /srv
+                subPath: srv
+              - path: /var/lib/unifi
+                subPath: unifi
+              - path: /var/lib/mongodb
+                subPath: mongodb
+              - path: /var/log
+                subPath: log
+              - path: /etc/rabbitmq/ssl
+                subPath: rabbitmq-ssl
+            install-cert:
+              - path: /data
+                subPath: data
+      # systemd needs these as tmpfs. Keep them in every run mode: a privileged
+      # systemd mounts its own /run, a non-privileged one can't.
+      run:
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 256Mi
+        advancedMounts:
+          unifi-os:
+            app:
+              - path: /run
+      run-lock:
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 16Mi
+        advancedMounts:
+          unifi-os:
+            app:
+              - path: /run/lock
+      journal:
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 128Mi
+        advancedMounts:
+          unifi-os:
+            app:
+              - path: /var/lib/journal
+      unifi-tmp:
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 64Mi
+        advancedMounts:
+          unifi-os:
+            app:
+              - path: /var/opt/unifi/tmp
+      tmp:
+        type: emptyDir
+        sizeLimit: 2Gi
+        advancedMounts:
+          unifi-os:
+            app:
+              - path: /tmp
+      cert:
+        type: secret
+        name: unifi-os-tls
+        advancedMounts:
+          unifi-os:
+            install-cert:
+              - path: /certs
+                readOnly: true

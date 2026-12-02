@@ -1,0 +1,35 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: unifi-os
+spec:
+  dependsOn:
+    - name: external-secrets
+      namespace: security
+    - name: rook-ceph-cluster
+      namespace: rook-ceph
+    - name: runc-cgroup-rw
+      namespace: kube-system
+  interval: 1h
+  path: ./kubernetes/apps/unifi/unifi-os/app
+  postBuild:
+    substitute:
+      APP: unifi-os
+      KOPIUR_CAPACITY: 20Gi
+      # Files on the volume belong to about a dozen service UIDs (mongodb 110,
+      # postgres 10100, unifi 997, ...), so the movers run as root. The rest of
+      # the root mover is patched in app/kustomization.yaml.
+      KOPIUR_PUID: "0"
+      KOPIUR_PGID: "0"
+    substituteFrom:
+      - name: cluster-secrets
+        kind: Secret
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: unifi-os
+    namespace: flux-system
+  wait: false
+  targetNamespace: unifi
