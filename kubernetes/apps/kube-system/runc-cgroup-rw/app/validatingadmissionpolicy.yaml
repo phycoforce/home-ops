@@ -1,0 +1,32 @@
+---
+# A RuntimeClass is cluster-scoped and Pod Security ignores runtimeClassName, so
+# without this any pod could ask for a writable cgroup tree. Pods can't change
+# their runtimeClassName after creation, so CREATE is enough.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/admissionregistration.k8s.io/validatingadmissionpolicy_v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: restrict-runc-cgroup-rw
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE"]
+        resources: ["pods"]
+  validations:
+    - expression: >-
+        !has(object.spec.runtimeClassName) ||
+        object.spec.runtimeClassName != 'runc-cgroup-rw' ||
+        request.namespace == 'unifi'
+      message: runtimeClass runc-cgroup-rw is reserved for the unifi namespace
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/admissionregistration.k8s.io/validatingadmissionpolicybinding_v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: restrict-runc-cgroup-rw
+spec:
+  policyName: restrict-runc-cgroup-rw
+  validationActions: ["Deny"]

@@ -18,3 +18,4 @@ resources:
   - ./descheduler/ks.yaml
   - ./irqbalance/ks.yaml
   - ./drm-exporter/ks.yaml
+  - ./runc-cgroup-rw/ks.yaml
