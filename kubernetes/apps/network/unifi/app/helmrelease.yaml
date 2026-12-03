@@ -12,6 +12,9 @@ spec:
   values:
     controllers:
       unifi:
+        # UniFi OS Server now runs as a TrueNAS VM on 192.168.0.241 (#3393).
+        # Kept at 0 so Multus releases .241 and its MAC; delete the app after the soak.
+        replicas: 0
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
