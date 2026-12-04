@@ -25,6 +25,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: owncast
-    namespace: flux-system
   wait: false
   targetNamespace: media

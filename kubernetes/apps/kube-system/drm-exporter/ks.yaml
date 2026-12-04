@@ -13,6 +13,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: drm-exporter
-    namespace: flux-system
   wait: false
   targetNamespace: kube-system

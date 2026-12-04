@@ -15,7 +15,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: certificates
-    namespace: flux-system
   wait: true
   targetNamespace: network
 ---
@@ -37,6 +36,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: certificates
-    namespace: flux-system
   wait: false
   targetNamespace: network

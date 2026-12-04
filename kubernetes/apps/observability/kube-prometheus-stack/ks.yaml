@@ -18,6 +18,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: kube-prometheus-stack
-    namespace: flux-system
   wait: false
   targetNamespace: observability

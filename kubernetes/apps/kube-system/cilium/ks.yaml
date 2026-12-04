@@ -11,6 +11,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: cilium
-    namespace: flux-system
   wait: false
   targetNamespace: kube-system

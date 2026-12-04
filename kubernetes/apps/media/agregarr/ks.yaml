@@ -24,6 +24,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: agregarr
-    namespace: flux-system
   wait: false
   targetNamespace: media
