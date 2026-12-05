@@ -22,31 +22,6 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: '${SECRET_DOMAIN/./-}-unifi'
-spec:
-  dnsNames:
-    - 'unifi.${SECRET_DOMAIN}'
-  duration: 160h
-  issuerRef:
-    name: letsencrypt-production
-    kind: ClusterIssuer
-  privateKey:
-    algorithm: ECDSA
-    size: 256
-    rotationPolicy: Always
-  secretName: '${SECRET_DOMAIN/./-}-unifi'
-  usages:
-    - digital signature
-  keystores:
-    jks:
-      create: true
-      alias: unifi
-      password: aircontrolenterprise
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
   name: "${SECRET_DOMAIN_2/./-}-production"
 spec:
   dnsNames: ["${SECRET_DOMAIN_2}", "*.${SECRET_DOMAIN_2}"]
