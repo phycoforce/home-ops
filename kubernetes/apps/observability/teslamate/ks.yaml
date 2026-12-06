@@ -7,9 +7,6 @@ metadata:
 spec:
   components:
     - ../../../../components/cnpg
-    # remove these two once teslamate-postgres has its first base backup
-    - ../../../../components/cnpg/initdb
-    - ../../../../components/cnpg/import
   dependsOn:
     - name: cloudnative-pg-catalog
       namespace: database

@@ -16,6 +16,7 @@ spec:
     # Keep resource names aligned with upstream defaults; the Helm release
     # name stays "barman-cloud" so the live release upgrades in place.
     fullnameOverride: plugin-barman-cloud
+    replicaCount: 2
     resources:
       requests:
         cpu: 10m
