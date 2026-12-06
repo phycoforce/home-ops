@@ -26,6 +26,8 @@ kind: Kustomization
 metadata:
   name: llmkube-models
 spec:
+  components:
+    - ../../../../components/gpu
   dependsOn:
     - name: llmkube
     - name: intel-gpu-resource-driver
@@ -34,6 +36,9 @@ spec:
       namespace: rook-ceph
   interval: 1h
   path: ./kubernetes/apps/llm/llmkube/models
+  postBuild:
+    substitute:
+      APP: llmkube
   prune: true
   sourceRef:
     kind: ExternalArtifact

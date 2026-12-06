@@ -50,6 +50,8 @@ kind: Kustomization
 metadata:
   name: immich
 spec:
+  components:
+    - ../../../../components/gpu
   dependsOn:
     - name: immich-database
     # operator, for the Dragonfly CRD + controller
@@ -62,6 +64,8 @@ spec:
   interval: 1h
   path: ./kubernetes/apps/services/immich/app
   postBuild:
+    substitute:
+      APP: immich
     substituteFrom:
       - name: cluster-secrets
         kind: Secret

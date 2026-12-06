@@ -61,8 +61,8 @@ spec:
     defaultPodOptions:
       # Soft-pin to pneuma, sharing its iGPU with llama-gemma4-e4b (owncast is idle
       # unless live-streaming, so the chat model gets a near-dedicated GPU). Preferred
-      # rather than required: the exclusive owncast-gpu claim already limits owncast
-      # to a node whose GPU is unclaimed, so a hard pin would only add rigidity.
+      # rather than required: the shared owncast-gpu claim (kubernetes/components/gpu)
+      # fits any node's iGPU, so owncast can move during a node outage.
       # Layout table: kubernetes/apps/kube-system/intel-gpu-resource-driver/app/helmrelease.yaml
       affinity:
         nodeAffinity:

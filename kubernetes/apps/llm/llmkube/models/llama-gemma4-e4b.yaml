@@ -15,7 +15,7 @@ spec:
       layers: -1
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: llmkube-llama-gpu
+          resourceClaimTemplateName: llmkube-gpu
   resources:
     cpu: "500m"
     memory: 8Gi

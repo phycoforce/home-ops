@@ -6,6 +6,7 @@ metadata:
   name: owncast
 spec:
   components:
+    - ../../../../components/gpu
     - ../../../../components/kopiur
   dependsOn:
     - name: rook-ceph-cluster

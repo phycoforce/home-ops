@@ -59,8 +59,8 @@ spec:
                 memory: 10Gi
     defaultPodOptions:
       # Soft-pin to logos, sharing its iGPU with llama-rerank. Preferred rather than
-      # required: the exclusive plex-gpu claim already limits plex to a node whose
-      # GPU is unclaimed, so a hard pin would only add rigidity during node outages.
+      # required: the shared plex-gpu claim (kubernetes/components/gpu) fits any
+      # node's iGPU, so plex can move during a node outage.
       # Layout table: kubernetes/apps/kube-system/intel-gpu-resource-driver/app/helmrelease.yaml
       affinity:
         nodeAffinity:
