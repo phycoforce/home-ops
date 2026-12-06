@@ -8,9 +8,6 @@ spec:
   components:
     - ../../../../components/cnpg
     - ../../../../components/cnpg/vchord
-    # remove these two once immich-postgres has its first base backup
-    - ../../../../components/cnpg/initdb
-    - ../../../../components/cnpg/import
   dependsOn:
     - name: cloudnative-pg-catalog
       namespace: database
@@ -38,7 +35,6 @@ spec:
   postBuild:
     substitute:
       APP: immich
-      CNPG_IMPORT_HOST: immich-postgres-rw.database.svc.cluster.local
       CNPG_MAJOR: "18"
   prune: true
   sourceRef:

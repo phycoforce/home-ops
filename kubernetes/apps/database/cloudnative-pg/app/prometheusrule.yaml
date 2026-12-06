@@ -48,16 +48,6 @@ spec:
           labels:
             severity: critical
 
-        - alert: LastFailedArchiveTime
-          expr: |-
-            (cnpg_pg_stat_archiver_last_failed_time - cnpg_pg_stat_archiver_last_archived_time) > 1
-          for: 5m
-          annotations:
-            summary: >-
-              Archiving failed for {{ $labels.pod }}
-          labels:
-            severity: critical
-
         - alert: DatabaseDeadlockConflicts
           expr: |-
             cnpg_pg_stat_database_deadlocks > 10
