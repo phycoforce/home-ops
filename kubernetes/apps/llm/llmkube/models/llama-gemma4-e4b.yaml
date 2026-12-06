@@ -32,8 +32,8 @@ spec:
   image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b13004@sha256:9546dd0cc7a76963eb794407d915f461f1201ab9eee0a567a4461e49281ca1bf
   podLabels:
     igpu-workload: "true"
-  # Hard pin: one LLM per iGPU, sharing pneuma's GPU with owncast (idle unless
-  # live-streaming), so the main chat model gets a near-dedicated GPU. Layout table:
+  # Hard pin: one LLM per iGPU, and no app is pinned to pneuma, so the main chat
+  # model gets the GPU to itself. Layout table:
   # kubernetes/apps/kube-system/intel-gpu-resource-driver/app/helmrelease.yaml
   # Deliberately a nodeSelector rather than a soft preference: if pneuma is down
   # this model stays Pending instead of stacking onto another already-shared iGPU.

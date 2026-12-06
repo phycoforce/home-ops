@@ -20,6 +20,5 @@ resources:
   - ./recyclarr/ks.yaml
   - ./seerr/ks.yaml
   - ./agregarr/ks.yaml
-  - ./owncast/ks.yaml
   - ./bookboss/ks.yaml
   - ./deduparr/ks.yaml
