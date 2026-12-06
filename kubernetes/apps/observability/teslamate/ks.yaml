@@ -3,19 +3,63 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: teslamate
+  name: teslamate-database
 spec:
   components:
-    - ../../../../components/zeroscaler
+    - ../../../../components/cnpg
+    # remove these two once teslamate-postgres has its first base backup
+    - ../../../../components/cnpg/initdb
+    - ../../../../components/cnpg/import
   dependsOn:
-    - name: cloudnative-pg-cluster
+    - name: cloudnative-pg-catalog
       namespace: database
+    - name: cloudnative-pg-barman-cloud
+      namespace: database
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: teslamate-postgres
+      namespace: observability
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      name: teslamate
+      namespace: observability
+  # no `failed` expr: CNPG reports Ready=False for the whole bootstrap, which fail-fast treats as stalled
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      current: status.applied == true
+  interval: 1h
+  path: ./kubernetes/apps/observability/teslamate/database
+  postBuild:
+    substitute:
+      APP: teslamate
+      CNPG_CAPACITY: 10Gi
+      CNPG_MAJOR: "18"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: teslamate
+    namespace: flux-system
+  targetNamespace: observability
+  timeout: 30m
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: teslamate
+spec:
+  dependsOn:
+    - name: teslamate-database
   interval: 1h
   path: ./kubernetes/apps/observability/teslamate/app
   postBuild:
     substitute:
       APP: teslamate
-      ZEROSCALER_JOB_NAME: postgres_probe
     substituteFrom:
       - name: cluster-secrets
         kind: Secret

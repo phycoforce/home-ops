@@ -27,14 +27,6 @@ spec:
       immich:
         annotations:
           reloader.stakater.com/auto: "true"
-        initContainers:
-          init-db: &initDb
-            image:
-              repository: ghcr.io/home-operations/postgres-init
-              tag: 18.7@sha256:6d4cfa4b8d343eb6fa0de8dd9ec416a2007f346bb631fc8e246e1f39eee6c4aa
-            envFrom: &envFrom
-              - secretRef:
-                  name: immich-secret
         containers:
           app:
             image: &serverImage
@@ -43,13 +35,25 @@ spec:
             env:
               <<: &env
                 TZ: Europe/London
+                DB_HOSTNAME: immich-postgres-rw.services.svc.cluster.local
+                DB_PORT: "5432"
+                DB_DATABASE_NAME: immich
+                DB_USERNAME:
+                  valueFrom:
+                    secretKeyRef:
+                      name: immich-postgres-app
+                      key: username
+                DB_PASSWORD:
+                  valueFrom:
+                    secretKeyRef:
+                      name: immich-postgres-app
+                      key: password
                 IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning.services.svc.cluster.local:3003
                 REDIS_HOSTNAME: immich-dragonfly.services.svc.cluster.local
                 # trust X-Forwarded-* from the envoy gateways (pod CIDR) so auth cookies
                 # get the Secure attribute and audit logs record real client IPs
                 IMMICH_TRUSTED_PROXIES: 10.69.0.0/16
               IMMICH_WORKERS_INCLUDE: api
-            envFrom: *envFrom
             probes:
               liveness: &probes
                 enabled: true
@@ -99,17 +103,12 @@ spec:
           resourceClaims:
             - name: gpu
               resourceClaimName: immich-gpu
-        initContainers:
-          # postgres-init is idempotent; without it this pod crash-loops on first
-          # boot until the immich role/database exist
-          init-db: *initDb
         containers:
           app:
             image: *serverImage
             env:
               <<: *env
               IMMICH_WORKERS_EXCLUDE: api
-            envFrom: *envFrom
             securityContext: *securityContext
             resources:
               claims:

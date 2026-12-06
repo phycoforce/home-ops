@@ -27,14 +27,6 @@ spec:
         strategy: RollingUpdate
         annotations:
           reloader.stakater.com/auto: "true"
-        initContainers:
-          init-db:
-            image:
-              repository: ghcr.io/home-operations/postgres-init
-              tag: 18.7@sha256:6d4cfa4b8d343eb6fa0de8dd9ec416a2007f346bb631fc8e246e1f39eee6c4aa
-            envFrom: &envFrom
-              - secretRef:
-                  name: paperless-secret
         containers:
           app:
             image:
@@ -50,7 +42,19 @@ spec:
               PAPERLESS_OCR_LANGUAGES: eng
               PAPERLESS_OCR_LANGUAGE: eng
               PAPERLESS_PORT: 8000
+              PAPERLESS_DBHOST: paperless-postgres-rw.services.svc.cluster.local
+              PAPERLESS_DBPORT: "5432"
               PAPERLESS_DBNAME: paperless
+              PAPERLESS_DBUSER:
+                valueFrom:
+                  secretKeyRef:
+                    name: paperless-postgres-app
+                    key: username
+              PAPERLESS_DBPASS:
+                valueFrom:
+                  secretKeyRef:
+                    name: paperless-postgres-app
+                    key: password
               PAPERLESS_REDIS: redis://dragonfly.database.svc.cluster.local.:6379/3
               PAPERLESS_TASK_WORKERS: 2
               PAPERLESS_TIME_ZONE: Europe/London
@@ -63,7 +67,9 @@ spec:
               PAPERLESS_DATA_DIR: /data/paperless/data
               PAPERLESS_EXPORT_DIR: /data/paperless/export
               PAPERLESS_MEDIA_ROOT: /data/paperless/media
-            envFrom: *envFrom
+            envFrom:
+              - secretRef:
+                  name: paperless-secret
             resources:
               requests:
                 cpu: 25m

@@ -3,11 +3,59 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
+  name: immich-database
+spec:
+  components:
+    - ../../../../components/cnpg
+    - ../../../../components/cnpg/vchord
+    # remove these two once immich-postgres has its first base backup
+    - ../../../../components/cnpg/initdb
+    - ../../../../components/cnpg/import
+  dependsOn:
+    - name: cloudnative-pg-catalog
+      namespace: database
+    - name: cloudnative-pg-barman-cloud
+      namespace: database
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: immich-postgres
+      namespace: services
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      name: immich
+      namespace: services
+  # no `failed` expr: CNPG reports Ready=False for the whole bootstrap, which fail-fast treats as stalled
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      current: status.applied == true
+  interval: 1h
+  path: ./kubernetes/apps/services/immich/database
+  postBuild:
+    substitute:
+      APP: immich
+      CNPG_IMPORT_HOST: immich-postgres-rw.database.svc.cluster.local
+      CNPG_MAJOR: "18"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: immich
+    namespace: flux-system
+  targetNamespace: services
+  timeout: 30m
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
   name: immich
 spec:
   dependsOn:
-    - name: immich-postgres
-      namespace: database
+    - name: immich-database
     # operator, for the Dragonfly CRD + controller
     - name: dragonfly
       namespace: database

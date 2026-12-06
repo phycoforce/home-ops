@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/database_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: immich
+spec:
+  cluster:
+    name: immich-postgres
+  name: immich
+  owner: immich
+  # the owner isn't a superuser, so vchord upgrades go through the operator; keep this
+  # version in step with the vchord image in the ClusterImageCatalog
+  extensions:
+    - name: vector
+    - name: vchord
+      # renovate: datasource=docker depName=ghcr.io/home-operations/vchord
+      version: "1.5.0"
+    - name: cube
+    - name: earthdistance
