@@ -26,6 +26,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: plex
-    namespace: flux-system
   wait: false
   targetNamespace: media

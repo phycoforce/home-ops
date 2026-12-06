@@ -27,6 +27,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: memini
-    namespace: flux-system
   wait: false
   targetNamespace: llm

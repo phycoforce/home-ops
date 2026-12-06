@@ -15,6 +15,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: blackbox-exporter
-    namespace: flux-system
   wait: false
   targetNamespace: observability

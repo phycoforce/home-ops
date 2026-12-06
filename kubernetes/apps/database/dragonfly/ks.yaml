@@ -11,7 +11,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: dragonfly
-    namespace: flux-system
   wait: true
   targetNamespace: database
 ---
@@ -34,7 +33,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: dragonfly
-    namespace: flux-system
   # bound health-check failure to 10m instead of the 1h interval default;
   # litellm and paperless dependsOn this ks
   timeout: 10m

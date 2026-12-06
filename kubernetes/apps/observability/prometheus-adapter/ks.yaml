@@ -11,6 +11,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: prometheus-adapter
-    namespace: flux-system
   wait: true
   targetNamespace: observability

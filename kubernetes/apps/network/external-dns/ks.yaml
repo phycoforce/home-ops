@@ -15,7 +15,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: external-dns
-    namespace: flux-system
   wait: false
   targetNamespace: network
 ---
@@ -35,6 +34,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: external-dns
-    namespace: flux-system
   wait: false
   targetNamespace: network

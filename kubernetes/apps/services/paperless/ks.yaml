@@ -26,6 +26,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: paperless
-    namespace: flux-system
   wait: false
   targetNamespace: services
