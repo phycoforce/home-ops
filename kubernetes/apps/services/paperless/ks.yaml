@@ -3,13 +3,59 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
+  name: paperless-database
+spec:
+  components:
+    - ../../../../components/cnpg
+    # remove these two once paperless-postgres has its first base backup
+    - ../../../../components/cnpg/initdb
+    - ../../../../components/cnpg/import
+  dependsOn:
+    - name: cloudnative-pg-catalog
+      namespace: database
+    - name: cloudnative-pg-barman-cloud
+      namespace: database
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: paperless-postgres
+      namespace: services
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      name: paperless
+      namespace: services
+  # no `failed` expr: CNPG reports Ready=False for the whole bootstrap, which fail-fast treats as stalled
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      current: status.applied == true
+  interval: 1h
+  path: ./kubernetes/apps/services/paperless/database
+  postBuild:
+    substitute:
+      APP: paperless
+      CNPG_MAJOR: "18"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: paperless
+    namespace: flux-system
+  targetNamespace: services
+  timeout: 30m
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
   name: paperless
 spec:
   components:
     - ../../../../components/zeroscaler
   dependsOn:
-    - name: cloudnative-pg-cluster
-      namespace: database
+    - name: paperless-database
     - name: dragonfly-cluster
       namespace: database
   interval: 1h
@@ -20,8 +66,6 @@ spec:
         kind: Secret
     substitute:
       APP: paperless
-      ZEROSCALER_METRIC_NAME: probe_success_nfs_postgres_gate
-      ZEROSCALER_JOB_NAME: probe_success_nfs_postgres_gate
   prune: true
   sourceRef:
     kind: ExternalArtifact

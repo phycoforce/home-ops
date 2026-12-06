@@ -17,15 +17,6 @@ spec:
       teslamate:
         annotations:
           reloader.stakater.com/auto: "true"
-        initContainers:
-          init-db:
-            image:
-              repository: ghcr.io/home-operations/postgres-init
-              tag: 18.7@sha256:6d4cfa4b8d343eb6fa0de8dd9ec416a2007f346bb631fc8e246e1f39eee6c4aa
-              pullPolicy: Always
-            envFrom:
-              - secretRef:
-                  name: teslamate-secret
         containers:
           app:
             image:
@@ -34,6 +25,18 @@ spec:
             env:
               TZ: Europe/London
               DISABLE_MQTT: "true"
+              DATABASE_HOST: teslamate-postgres-rw.observability.svc.cluster.local
+              DATABASE_NAME: teslamate
+              DATABASE_USER:
+                valueFrom:
+                  secretKeyRef:
+                    name: teslamate-postgres-app
+                    key: username
+              DATABASE_PASS:
+                valueFrom:
+                  secretKeyRef:
+                    name: teslamate-postgres-app
+                    key: password
             envFrom:
               - secretRef:
                   name: teslamate-secret
