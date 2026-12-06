@@ -14,6 +14,9 @@ spec:
     monitoring:
       prometheusRule:
         enabled: true
+        # Prometheus adds no alertgroup label (vmalert does), so set one for the upgrade silence to exclude
+        additionalRuleLabels:
+          alertgroup: tuppr
       dashboards:
         enabled: true
         grafanaOperator:
@@ -22,3 +25,7 @@ spec:
             dashboards: grafana
       serviceMonitor:
         enabled: true
+    silences:
+      enabled: true
+      alertmanager:
+        address: http://kube-prometheus-stack-alertmanager.observability.svc.cluster.local.:9093
