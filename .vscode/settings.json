@@ -42,7 +42,7 @@
     "observability": "event",
     "openebs-system": "base",
     "rook-ceph": "dump",
-    "system-upgrade": "update",
+    "tuppr-system": "update",
     "volsync-system": "aws"
   },
   "terminal.integrated.fontSize": 14,
