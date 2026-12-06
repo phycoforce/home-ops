@@ -4,18 +4,17 @@
 # iGPU layout (one Iris Xe per node, exposed via DRA as DeviceClass gpu.intel.com).
 # Every app claims its GPU through kubernetes/components/gpu (adminAccess: true), so
 # a claim never uses up a device and the layout below is held by placement alone:
-# one app plus one llm InferenceService per GPU.
+# at most one app plus one llm InferenceService per GPU.
 #
 #   node    | app (soft-pinned)                   | llm model (hard-pinned)
 #   --------|-------------------------------------|------------------------
 #   logos   | plex                                | llama-rerank
 #   ontos   | immich microservices + ML           | llama-embed
-#   pneuma  | owncast                             | llama-gemma4-e4b
+#   pneuma  | -                                   | llama-gemma4-e4b
 #
-# Rationale (2026-09-16): gemma4 saturates a GPU while generating, so it pairs with
-# owncast, which is idle unless live-streaming. plex is the only real video-engine
-# user and pairs with the tiny reranker. immich's import bursts pair with the
-# embedder. To reshuffle, edit the nodeSelector / nodeAffinity in each app. During
+# Rationale (2026-09-16): gemma4 saturates a GPU while generating, so it gets
+# pneuma's GPU to itself. plex is the only real video-engine user and pairs with the
+# tiny reranker. immich's import bursts pair with the embedder. To reshuffle, edit the nodeSelector / nodeAffinity in each app. During
 # a node outage the soft-pinned apps move onto another node's GPU (and stay there
 # until they next restart), while the llm models stay Pending until it returns.
 apiVersion: helm.toolkit.fluxcd.io/v2
