@@ -46,11 +46,11 @@ spec:
     - name: cloudnative-pg-barman-cloud
     - name: external-secrets
       namespace: security
+  # no `failed` expr: CNPG reports Ready=False for the whole restore, which fail-fast treats as stalled
   healthCheckExprs:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster
-      failed: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'False')
-      current: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'True')
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
   interval: 1h
   path: ./kubernetes/apps/database/cloudnative-pg/cluster
   postBuild:
@@ -62,5 +62,7 @@ spec:
     kind: ExternalArtifact
     name: cloudnative-pg
     namespace: flux-system
+  # a restore can take a while; give up after 30m instead of the 1h interval default
+  timeout: 30m
   wait: true
   targetNamespace: database

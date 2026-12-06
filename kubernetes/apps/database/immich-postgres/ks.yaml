@@ -10,11 +10,11 @@ spec:
     - name: cloudnative-pg-barman-cloud
     # reuses ObjectStore/r2 and Secret/cloudnative-pg-secret created by the shared cluster's path
     - name: cloudnative-pg-cluster
+  # no `failed` expr: CNPG reports Ready=False for the whole restore, which fail-fast treats as stalled
   healthCheckExprs:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster
-      failed: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'False')
-      current: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'True')
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
   interval: 1h
   path: ./kubernetes/apps/database/immich-postgres/cluster
   postBuild:
