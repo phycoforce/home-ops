@@ -55,7 +55,11 @@ spec:
                   secretKeyRef:
                     name: paperless-postgres-app
                     key: password
-              PAPERLESS_REDIS: redis://dragonfly.database.svc.cluster.local.:6379/3
+              PAPERLESS_REDIS:
+                valueFrom:
+                  secretKeyRef:
+                    name: paperless-dragonfly
+                    key: uri
               PAPERLESS_TASK_WORKERS: 2
               PAPERLESS_TIME_ZONE: Europe/London
               PAPERLESS_URL: https://paperless.${SECRET_DOMAIN}

@@ -50,6 +50,11 @@ spec:
                       key: password
                 IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning.services.svc.cluster.local:3003
                 REDIS_HOSTNAME: immich-dragonfly.services.svc.cluster.local
+                REDIS_PASSWORD:
+                  valueFrom:
+                    secretKeyRef:
+                      name: immich-dragonfly
+                      key: password
                 # trust X-Forwarded-* from the envoy gateways (pod CIDR) so auth cookies
                 # get the Secure attribute and audit logs record real client IPs
                 IMMICH_TRUSTED_PROXIES: 10.69.0.0/16

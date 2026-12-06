@@ -19,6 +19,7 @@ data:
       routing_strategy: simple-shuffle
       redis_host: os.environ/REDIS_HOST
       redis_port: os.environ/REDIS_PORT
+      redis_password: os.environ/REDIS_PASSWORD
 
     litellm_settings:
       success_callback: ["prometheus"]
@@ -28,11 +29,12 @@ data:
         type: redis
         host: os.environ/REDIS_HOST
         port: os.environ/REDIS_PORT
+        password: os.environ/REDIS_PASSWORD
         namespace: litellm
-        db: 6
       drop_params: true
       set_verbose: false
 
     environment:
       - REDIS_HOST
       - REDIS_PORT
+      - REDIS_PASSWORD

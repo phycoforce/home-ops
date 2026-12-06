@@ -8,10 +8,13 @@ spec:
   components:
     - ../../../../components/cnpg
     - ../../../../components/cnpg/vchord
+    - ../../../../components/dragonfly
   dependsOn:
     - name: cloudnative-pg-catalog
       namespace: database
     - name: cloudnative-pg-barman-cloud
+      namespace: database
+    - name: dragonfly
       namespace: database
   healthChecks:
     - apiVersion: postgresql.cnpg.io/v1
@@ -22,6 +25,10 @@ spec:
       kind: Database
       name: immich
       namespace: services
+    - apiVersion: dragonflydb.io/v1alpha1
+      kind: Dragonfly
+      name: immich-dragonfly
+      namespace: services
   # no `failed` expr: CNPG reports Ready=False for the whole bootstrap, which fail-fast treats as stalled
   healthCheckExprs:
     - apiVersion: postgresql.cnpg.io/v1
@@ -30,6 +37,9 @@ spec:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Database
       current: status.applied == true
+    - apiVersion: dragonflydb.io/v1alpha1
+      kind: Dragonfly
+      current: status.phase == 'Ready'
   interval: 1h
   path: ./kubernetes/apps/services/immich/database
   postBuild:
@@ -54,9 +64,6 @@ spec:
     - ../../../../components/gpu
   dependsOn:
     - name: immich-database
-    # operator, for the Dragonfly CRD + controller
-    - name: dragonfly
-      namespace: database
     - name: rook-ceph-cluster
       namespace: rook-ceph
     - name: intel-gpu-resource-driver
