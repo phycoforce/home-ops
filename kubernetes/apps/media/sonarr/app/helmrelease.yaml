@@ -82,5 +82,11 @@ spec:
         path: /mnt/mechonis/media
         globalMounts:
           - path: /media
+      scripts:
+        type: configMap
+        name: sonarr-configmap
+        defaultMode: 0775
+        globalMounts:
+          - readOnly: true
       tmp:
          type: emptyDir
