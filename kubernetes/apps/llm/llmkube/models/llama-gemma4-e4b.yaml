@@ -73,6 +73,11 @@ spec:
     - "6"
     - --load-mode
     - mmap
+    # Cap the host-RAM prompt cache. The default is 8192 MiB, the same as the whole
+    # pod limit, so the cache never reaches its own cap before the pod is OOMKilled.
+    # Mostly-unique memini/karakeep prompts fill it at ~20 KiB per token.
+    - --cache-ram
+    - "2048"
   env:
     - name: ZES_ENABLE_SYSMAN
       value: "1"
