@@ -209,11 +209,6 @@ spec:
         extraArgs:
           downsampling.period: 30d:5m,180d:1h
           eula: "true"
-        # Pinned until the enterprise image policy is active; a follow-up PR
-        # removes it so the chart sets the version
-        image:
-          repository: victoriametrics/victoria-metrics
-          tag: v1.158.0-enterprise
         resources:
           requests:
             cpu: 150m
@@ -240,8 +235,26 @@ spec:
           - name: envoy-internal
             namespace: network
       spec:
+        extraArgs:
+          syslog.timezone: Europe/London
         retentionMaxDiskSpaceUsageBytes: 45GiB
         retentionPeriod: 1y
+        serviceSpec:
+          metadata:
+            name: vlsingle-syslog
+            annotations:
+              lbipam.cilium.io/ips: 10.0.20.244
+          spec:
+            type: LoadBalancer
+            ports:
+              - name: syslog-tcp-0
+                protocol: TCP
+                port: 5140
+                targetPort: 5140
+              - name: syslog-udp-0
+                protocol: UDP
+                port: 5140
+                targetPort: 5140
         storage:
           storageClassName: ceph-block
           resources:
@@ -251,6 +264,13 @@ spec:
             apiGroup: kopiur.home-operations.com
             kind: Restore
             name: vlsingle
+        syslogSpec:
+          tcpListeners:
+            - listenPort: 5140
+              streamFields: '["hostname","app_name"]'
+          udpListeners:
+            - listenPort: 5140
+              streamFields: '["hostname","app_name"]'
     vlagent:
       enabled: true
       spec:
