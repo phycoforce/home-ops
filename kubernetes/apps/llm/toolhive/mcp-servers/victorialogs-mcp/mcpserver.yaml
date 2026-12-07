@@ -21,7 +21,7 @@ spec:
   # The server exposes only VictoriaLogs' read-only query APIs.
   env:
     - name: VL_INSTANCE_ENTRYPOINT
-      value: http://victoria-logs.observability.svc.cluster.local:9428
+      value: http://vlsingle-victoria-metrics.observability.svc.cluster.local:9428
     - name: MCP_SERVER_MODE
       value: http
     # Defaults to localhost:8081, which would not accept connections from the

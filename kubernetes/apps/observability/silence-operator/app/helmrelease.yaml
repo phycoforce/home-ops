@@ -13,6 +13,6 @@ spec:
         tag: 0.22.0
   interval: 1h
   values:
-    alertmanagerAddress: http://kube-prometheus-stack-alertmanager:9093
+    alertmanagerAddress: http://vmalertmanager-victoria-metrics.observability.svc.cluster.local:9093
     networkPolicy:
       enabled: false
