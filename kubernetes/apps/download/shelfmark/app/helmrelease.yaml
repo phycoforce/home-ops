@@ -33,6 +33,13 @@ spec:
               FLASK_PORT: &port 80
               CUSTOM_DNS: system
               BOOK_LANGUAGE: en
+              # Universal mode: search hits Hardcover (fast, reliable covers) and
+              # Anna's Archive is only queried once a book is picked. Direct mode
+              # put DDoS-Guard + per-result download counts on every search and
+              # showed AA's covers, mostly on the dead covers.z-lib.gd.
+              SEARCH_MODE: universal
+              METADATA_PROVIDER: hardcover
+              HARDCOVER_ENABLED: true
               # Pin the bypasser via env: env beats UI-persisted settings on every
               # boot and locks the UI toggle, so this can't drift back into the
               # flaresolverr-ghost or surprise-Chromium states again.
