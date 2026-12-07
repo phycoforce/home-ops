@@ -20,7 +20,7 @@ spec:
             severity: critical
         - alert: UpsOnBattery
           annotations:
-            description: UPS {{ $labels.ups }} has lost power and is running on battery.
+            description: The UPS has lost power and is running on battery.
             summary: UPS is running on battery.
           expr: |
             network_ups_tools_ups_status{flag="OB"} == 1
@@ -30,7 +30,7 @@ spec:
         - alert: UpsLowRuntime
           annotations:
             description:
-              UPS {{ $labels.instance }} battery is low and the system is getting
+              The UPS battery is low and the system is getting
               ready to shutdown.
             summary: UPS battery is low.
           expr: |
@@ -45,11 +45,11 @@ spec:
         - alert: UpsShuttingDown
           annotations:
             description:
-              UPS {{ $labels.ups }} battery is low and the system is getting
-              ready to shutdown.
-            summary: UPS battery is low.
+              NUT has set the forced shutdown flag (FSD), so the systems
+              on the UPS are shutting down now.
+            summary: UPS forced shutdown.
           expr: |
-            network_ups_tools_ups_status{flag="OB"} == 1
+            network_ups_tools_ups_status{flag="FSD"} == 1
           for: 5s
           labels:
             severity: critical
@@ -58,11 +58,11 @@ spec:
           labels:
             severity: warning
           annotations:
-            description: UPS {{ $labels.instance }} battery charge is {{ $value }} which is below 50%.
+            description: The UPS battery charge is {{ $value }} which is below 50%.
             summary: UPS battery low
         - alert: UpsBatteryReplace
           annotations:
-            description: UPS {{ $labels.ups }} battery needs to be replaced.
+            description: The UPS battery needs to be replaced.
             summary: Replace UPS battery.
           expr: |
             network_ups_tools_ups_status{flag="RB"} == 1

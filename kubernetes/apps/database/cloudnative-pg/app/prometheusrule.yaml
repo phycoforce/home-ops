@@ -50,11 +50,11 @@ spec:
 
         - alert: DatabaseDeadlockConflicts
           expr: |-
-            cnpg_pg_stat_database_deadlocks > 10
+            increase(cnpg_pg_stat_database_deadlocks[1h]) > 10
           for: 5m
           annotations:
             summary: >-
-              There are over {{ $value }} deadlock conflicts in {{ $labels.pod }}
+              There have been over 10 deadlocks in the last hour in {{ $labels.pod }}
           labels:
             severity: critical
 
