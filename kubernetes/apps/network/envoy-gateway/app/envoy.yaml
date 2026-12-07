@@ -19,6 +19,7 @@ spec:
     type: Kubernetes
     kubernetes:
       envoyDeployment:
+        replicas: 2
         container:
           imageRepository: mirror.gcr.io/envoyproxy/envoy
           resources:
@@ -29,21 +30,6 @@ spec:
       envoyService:
         allocateLoadBalancerNodePorts: false
         externalTrafficPolicy: Cluster
-      envoyHpa:
-        minReplicas: 1
-        maxReplicas: 2
-        metrics:
-          - resource:
-              name: cpu
-              target:
-                averageUtilization: 60
-                type: Utilization
-            type: Resource
-        behavior:
-          scaleUp:
-            stabilizationWindowSeconds: 300
-          scaleDown:
-            stabilizationWindowSeconds: 300
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/gatewayclass_v1.json
 apiVersion: gateway.networking.k8s.io/v1
