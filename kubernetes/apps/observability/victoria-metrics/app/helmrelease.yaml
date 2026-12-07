@@ -251,10 +251,6 @@ spec:
                 protocol: TCP
                 port: 5140
                 targetPort: 5140
-              - name: syslog-udp-0
-                protocol: UDP
-                port: 5140
-                targetPort: 5140
         storage:
           storageClassName: ceph-block
           resources:
@@ -266,9 +262,6 @@ spec:
             name: vlsingle
         syslogSpec:
           tcpListeners:
-            - listenPort: 5140
-              streamFields: '["hostname","app_name"]'
-          udpListeners:
             - listenPort: 5140
               streamFields: '["hostname","app_name"]'
     vlagent:
