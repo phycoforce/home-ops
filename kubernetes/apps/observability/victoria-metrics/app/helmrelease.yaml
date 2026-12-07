@@ -1,0 +1,417 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: victoria-metrics
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/victoriametrics/helm-charts/victoria-metrics-k8s-stack
+      ref:
+        tag: 0.100.0
+  interval: 1h
+  valuesFrom:
+    - kind: ConfigMap
+      name: flux-metrics-configmap
+      valuesKey: flux-metrics.yaml
+  values:
+    fullnameOverride: victoria-metrics
+    global:
+      image:
+        registry: quay.io
+    victoria-metrics-operator:
+      crds:
+        cleanup:
+          enabled: false
+      operator:
+        enable_converter_ownership: true
+    grafana:
+      enabled: false
+    defaultDashboards:
+      dashboards:
+        apiserver:
+          enabled: true
+        k8s-resources-cluster:
+          enabled: true
+        k8s-resources-namespace:
+          enabled: true
+        k8s-resources-node:
+          enabled: true
+        k8s-resources-nodes-overview:
+          enabled: true
+        k8s-resources-pod:
+          enabled: true
+        k8s-resources-workload:
+          enabled: true
+        k8s-resources-workloads-namespace:
+          enabled: true
+        node-cluster-rsrc-use:
+          enabled: true
+        node-rsrc-use:
+          enabled: true
+        nodes:
+          enabled: true
+        persistentvolumesusage:
+          enabled: true
+      grafanaOperator:
+        enabled: true
+        spec:
+          folder: observability
+    defaultRules:
+      rules:
+        KubeHpaMaxedOut:
+          spec:
+            # Upstream rule plus a third clause: skip HPAs that cannot scale
+            # above 1 replica (the zeroscaler gates, where max is the healthy state)
+            expr: |-
+              (
+                kube_horizontalpodautoscaler_status_current_replicas{job="kube-state-metrics"}
+                  ==
+                kube_horizontalpodautoscaler_spec_max_replicas{job="kube-state-metrics"}
+              )
+              and on (namespace, horizontalpodautoscaler, cluster) (
+                kube_horizontalpodautoscaler_spec_max_replicas{job="kube-state-metrics"}
+                  !=
+                kube_horizontalpodautoscaler_spec_min_replicas{job="kube-state-metrics"}
+              )
+              and on (namespace, horizontalpodautoscaler, cluster) (
+                kube_horizontalpodautoscaler_spec_max_replicas{job="kube-state-metrics"}
+                  > 1
+              )
+        RecordingRulesNoData:
+          spec:
+            # The kube-scheduler quantile rules often have no samples
+            expr: sum(vmalert_recording_rules_last_evaluation_samples{group!="kube-scheduler.rules"}) without(id) < 1
+    external:
+      grafana:
+        host: https://grafana.${SECRET_DOMAIN}
+        datasource: prometheus
+    alertmanager:
+      config:
+        global:
+          resolve_timeout: 5m
+        route:
+          receiver: pushover
+          group_by: ["alertname", "cluster", "job"]
+          group_interval: 5m
+          group_wait: 1m
+          repeat_interval: 12h
+          routes:
+            - receiver: blackhole
+              matchers: ['alertname = "InfoInhibitor"']
+            # Keeps the 5m cadence that the heartbeat monitor expects
+            - receiver: heartbeat
+              matchers: ['alertname = "Watchdog"']
+              group_interval: 5m
+              group_wait: 0s
+              repeat_interval: 5m
+            - receiver: pushover
+              matchers: ['severity = "critical"']
+        inhibit_rules:
+          - equal: ["alertname", "namespace"]
+            source_matchers: ['severity = "critical"']
+            target_matchers: ['severity = "warning"']
+        receivers:
+          - name: blackhole
+          - name: heartbeat
+            webhook_configs:
+              - url_file: /etc/vm/secrets/alertmanager-secret/ALERTMANAGER_HEARTBEAT_URL
+          - name: pushover
+            pushover_configs:
+              - html: true
+                message: |-
+                  {{- range .Alerts }}
+                    {{- if ne .Annotations.description "" }}
+                      {{ .Annotations.description }}
+                    {{- else if ne .Annotations.summary "" }}
+                      {{ .Annotations.summary }}
+                    {{- else if ne .Annotations.message "" }}
+                      {{ .Annotations.message }}
+                    {{- else }}
+                      Alert description not available
+                    {{- end }}
+                    {{- if gt (len .Labels.SortedPairs) 0 }}
+                      <small>
+                        {{- range .Labels.SortedPairs }}
+                          <b>{{ .Name }}:</b> {{ .Value }}
+                        {{- end }}
+                      </small>
+                    {{- end }}
+                  {{- end }}
+                priority: |-
+                  {{ if eq .Status "firing" }}1{{ else }}0{{ end }}
+                sound: gamelan
+                title: >-
+                  [{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ .CommonLabels.alertname }}
+                token_file: /etc/vm/secrets/alertmanager-secret/ALERTMANAGER_PUSHOVER_TOKEN
+                ttl: 24h
+                url_title: View in Alertmanager
+                user_key_file: /etc/vm/secrets/alertmanager-secret/PUSHOVER_USER_KEY
+      monzoTemplate:
+        enabled: false
+      route:
+        enabled: true
+        hostnames:
+          - alertmanager.${SECRET_DOMAIN}
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+      spec:
+        externalURL: https://alertmanager.${SECRET_DOMAIN}
+        image:
+          repository: prometheus/alertmanager
+        secrets:
+          - alertmanager-secret
+        storage:
+          volumeClaimTemplate:
+            spec:
+              storageClassName: ceph-block
+              resources:
+                requests:
+                  storage: 1Gi
+    vmagent:
+      spec:
+        # On another node, vmagent keeps scraping into its queue while the vmsingle node restarts
+        affinity:
+          podAntiAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 100
+                podAffinityTerm:
+                  labelSelector:
+                    matchLabels:
+                      app.kubernetes.io/name: vmsingle
+                  topologyKey: kubernetes.io/hostname
+        extraArgs:
+          # Hides dropped targets and pre-relabel labels on the targets page
+          promscrape.dropOriginalLabels: "true"
+          # kube-apiserver serves about 13 MB of metrics, close to the 16 MiB default
+          promscrape.maxScrapeSize: 32MiB
+        # Clamp the intervals that other charts set on their monitors to the 20s default
+        maxScrapeInterval: 20s
+        minScrapeInterval: 20s
+        # A CPU request stops the operator from adding its default CPU limit
+        resources:
+          requests:
+            cpu: 50m
+          limits:
+            memory: 1Gi
+        useStrictSecurity: true
+    vmsingle:
+      route:
+        enabled: true
+        hostnames:
+          - vmsingle.${SECRET_DOMAIN}
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+      spec:
+        extraArgs:
+          downsampling.period: 30d:5m,180d:1h
+          eula: "true"
+        # Pinned until the enterprise image policy is active; a follow-up PR
+        # removes it so the chart sets the version
+        image:
+          repository: victoriametrics/victoria-metrics
+          tag: v1.158.0-enterprise
+        resources:
+          requests:
+            cpu: 150m
+          limits:
+            memory: 4Gi
+        retentionPeriod: 1y
+        storage:
+          storageClassName: ceph-block
+          resources:
+            requests:
+              storage: 100Gi
+          dataSourceRef:
+            apiGroup: kopiur.home-operations.com
+            kind: Restore
+            name: vmsingle
+        useStrictSecurity: true
+    vlsingle:
+      enabled: true
+      route:
+        enabled: true
+        hostnames:
+          - vlogs.${SECRET_DOMAIN}
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+      spec:
+        retentionMaxDiskSpaceUsageBytes: 45GiB
+        retentionPeriod: 1y
+        storage:
+          storageClassName: ceph-block
+          resources:
+            requests:
+              storage: 50Gi
+          dataSourceRef:
+            apiGroup: kopiur.home-operations.com
+            kind: Restore
+            name: vlsingle
+    vlagent:
+      enabled: true
+      spec:
+        k8sCollector:
+          decolorizeFields:
+            - _msg
+          streamFields:
+            - kubernetes.pod_name
+            - kubernetes.pod_namespace
+            - kubernetes.container_name
+            - kubernetes.pod_labels.app.kubernetes.io/name
+        remoteWriteSettings:
+          maxDiskUsagePerURL: 10GB
+    kubelet:
+      vmScrape:
+        spec:
+          # This list replaces the chart's rules, which also copy every node label onto each series
+          relabelConfigs:
+            - sourceLabels: [__metrics_path__]
+              targetLabel: metrics_path
+            - targetLabel: job
+              replacement: kubelet
+    kubeApiServer:
+      vmScrape:
+        spec:
+          endpoints:
+            - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+              metricRelabelConfigs:
+                - action: drop
+                  regex: (etcd_request|apiserver_request_slo|apiserver_request_sli|apiserver_request)_duration_seconds_bucket;(0\.15|0\.2|0\.3|0\.35|0\.4|0\.45|0\.6|0\.7|0\.8|0\.9|1\.25|1\.5|1\.75|2|3|3\.5|4|4\.5|6|7|8|9|15|20|40|45|50)(\.0)?
+                  sourceLabels: [__name__, le]
+                - action: drop
+                  regex: (apiserver_request_body_size_bytes|apiserver_response_sizes|apiserver_storage_list_duration_seconds|apiserver_watch_cache_initialization_duration_seconds|apiserver_watch_cache_read_wait_seconds|apiserver_watch_events_dispatch_duration_seconds|apiserver_watch_events_sizes|apiserver_watch_list_duration_seconds|etcd_request_duration_seconds)_(bucket|count|sum)
+                  sourceLabels: [__name__]
+              port: https
+              scheme: https
+              tlsConfig:
+                caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+                serverName: kubernetes
+    kubeControllerManager:
+      vmScrape:
+        spec:
+          endpoints:
+            - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+              port: http-metrics
+              scheme: https
+              tlsConfig:
+                insecureSkipVerify: true
+    kubeEtcd:
+      service:
+        port: 2381
+        targetPort: 2381
+        selector:
+          component: kube-apiserver # etcd runs on control plane nodes
+      vmScrape:
+        spec:
+          endpoints:
+            - port: http-metrics
+              scheme: http
+    kubeScheduler:
+      vmScrape:
+        spec:
+          endpoints:
+            - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+              port: http-metrics
+              scheme: https
+              tlsConfig:
+                insecureSkipVerify: true
+    extraRules:
+      dockerhub-rules:
+        groups:
+          - name: dockerhub
+            rules:
+              - alert: DockerhubRateLimitRisk
+                annotations:
+                  summary: There are {{ $value }} containers pulling from Dockerhub. This may lead to rate limiting.
+                expr: count(time() - container_last_seen{image=~"(docker.io).*",container!=""} < 30) > 100
+                labels:
+                  severity: critical
+      oom-rules:
+        groups:
+          - name: oom
+            rules:
+              - alert: OomKilled
+                annotations:
+                  summary: Container {{ $labels.container }} in pod {{ $labels.namespace }}/{{ $labels.pod }} has been OOMKilled {{ $value }} times in the last 10 minutes.
+                expr: (kube_pod_container_status_restarts_total - kube_pod_container_status_restarts_total offset 10m >= 1) and ignoring (reason) min_over_time(kube_pod_container_status_last_terminated_reason{reason="OOMKilled"}[10m]) == 1
+                labels:
+                  severity: critical
+      zfs-rules:
+        groups:
+          - name: zfs
+            rules:
+              - alert: ZfsUnexpectedPoolState
+                annotations:
+                  summary: ZFS pool {{$labels.zpool}} on {{$labels.instance}} is in a unexpected state {{$labels.state}}
+                expr: node_zfs_zpool_state{state!="online"} > 0
+                labels:
+                  severity: critical
+      network-rules:
+        groups:
+          - name: network
+            rules:
+              # en[opx] also covers the Thunderbolt mesh links, which appear as enx* devices
+              - alert: NetworkReceiveErrors
+                annotations:
+                  summary: Interface {{$labels.device}} on {{$labels.instance}} reported {{$value}} receive errors in the last hour
+                expr: increase_prometheus(node_network_receive_errs_total{job="node-exporter",device=~"en[opx].+"}[1h]) > 0
+                labels:
+                  severity: critical
+              - alert: NetworkLinkFlap
+                annotations:
+                  summary: Interface {{$labels.device}} on {{$labels.instance}} lost or regained its link in the last 15 minutes
+                expr: increase_prometheus(node_network_carrier_changes_total{job="node-exporter",device=~"en[opx].+"}[15m]) > 0 and on (instance) (time() - node_boot_time_seconds{job="node-exporter"}) > 3600
+                labels:
+                  severity: critical
+      kopiur-rules:
+        groups:
+          - name: kopiur
+            rules:
+              # The kopiur chart's rules cover backups, not verification. Every
+              # policy runs a quick verify nightly (components/kopiur/snapshotpolicy.yaml).
+              - alert: KopiurVerificationStale
+                annotations:
+                  summary: Kopiur has not verified the snapshots of {{ $labels.name }} in {{ $labels.namespace }} for over 2 days
+                expr: time() - max by (namespace, name) (kopiur_snapshot_verified_timestamp_seconds) > 2 * 86400
+                for: 1h
+                labels:
+                  severity: critical
+              # The verified timestamp only appears after a policy's first passing
+              # verify, so a policy that has never passed needs its own rule.
+              - alert: KopiurVerificationMissing
+                annotations:
+                  summary: Kopiur has never verified the snapshots of {{ $labels.policy }} in {{ $labels.namespace }}
+                expr: |-
+                  max by (namespace, policy) (kopiur_snapshotpolicy_last_backup_success)
+                  unless on (namespace, policy)
+                  label_replace(max by (namespace, name) (kopiur_snapshot_verified_timestamp_seconds), "policy", "$1", "name", "(.*)")
+                for: 1d
+                labels:
+                  severity: critical
+      talos-logs-relay-rules:
+        groups:
+          - name: talos-logs-relay
+            rules:
+              # Fluent Bit does not count connection errors and 5xx responses as
+              # errors, so only the chunk backlog catches an unreachable VictoriaLogs.
+              # The counter windows must be longer than `for`, or a single lost batch
+              # never fires.
+              - alert: TalosLogsNotShipping
+                annotations:
+                  summary: Relay {{ $labels.pod }} cannot deliver the Talos logs of its node to VictoriaLogs
+                expr: |-
+                  max by (pod) (
+                    (increase(fluentbit_output_errors_total{job="talos-logs-relay", name="victorialogs"}[30m]) > 0)
+                    or
+                    (increase(fluentbit_output_dropped_records_total{job="talos-logs-relay", name="victorialogs"}[30m]) > 0)
+                    or
+                    (last_over_time(fluentbit_storage_fs_chunks{job="talos-logs-relay"}[5m]) > 10)
+                  )
+                for: 15m
+                labels:
+                  severity: critical

@@ -22,7 +22,7 @@ releases:
   - name: envoy-gateway
     namespace: network
 
-  - name: kube-prometheus-stack
+  - name: prometheus-operator-crds
     namespace: observability
 
   - name: grafana-operator

@@ -61,9 +61,11 @@ kind: Silence
 metadata:
   name: ceph-pools-rule-eval-failures
 spec:
+  # vmalert reports rule failures as AlertingRulesError and RecordingRulesError,
+  # with the rule group in the group label
   matchers:
     - name: alertname
-      value: PrometheusRuleFailures
-    - name: rule_group
-      value: .*rook-ceph-prometheus-ceph-rules.*;pools
+      value: AlertingRulesError|RecordingRulesError
       matchType: =~
+    - name: group
+      value: pools
