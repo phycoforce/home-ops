@@ -3,6 +3,38 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
+  name: litellm-database
+spec:
+  components:
+    - ../../../../components/dragonfly
+  dependsOn:
+    - name: dragonfly
+      namespace: database
+  healthChecks:
+    - apiVersion: dragonflydb.io/v1alpha1
+      kind: Dragonfly
+      name: litellm-dragonfly
+      namespace: llm
+  healthCheckExprs:
+    - apiVersion: dragonflydb.io/v1alpha1
+      kind: Dragonfly
+      current: status.phase == 'Ready'
+  interval: 1h
+  path: ./kubernetes/apps/llm/litellm/database
+  postBuild:
+    substitute:
+      APP: litellm
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: litellm
+    namespace: flux-system
+  targetNamespace: llm
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
   name: litellm
 spec:
   dependsOn:
@@ -10,8 +42,7 @@ spec:
       namespace: kube-system
     - name: external-secrets
       namespace: security
-    - name: dragonfly-cluster
-      namespace: database
+    - name: litellm-database
   interval: 1h
   path: ./kubernetes/apps/llm/litellm/app
   prune: true

@@ -7,10 +7,13 @@ metadata:
 spec:
   components:
     - ../../../../components/cnpg
+    - ../../../../components/dragonfly
   dependsOn:
     - name: cloudnative-pg-catalog
       namespace: database
     - name: cloudnative-pg-barman-cloud
+      namespace: database
+    - name: dragonfly
       namespace: database
   healthChecks:
     - apiVersion: postgresql.cnpg.io/v1
@@ -21,6 +24,10 @@ spec:
       kind: Database
       name: paperless
       namespace: services
+    - apiVersion: dragonflydb.io/v1alpha1
+      kind: Dragonfly
+      name: paperless-dragonfly
+      namespace: services
   # no `failed` expr: CNPG reports Ready=False for the whole bootstrap, which fail-fast treats as stalled
   healthCheckExprs:
     - apiVersion: postgresql.cnpg.io/v1
@@ -29,6 +36,9 @@ spec:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Database
       current: status.applied == true
+    - apiVersion: dragonflydb.io/v1alpha1
+      kind: Dragonfly
+      current: status.phase == 'Ready'
   interval: 1h
   path: ./kubernetes/apps/services/paperless/database
   postBuild:
@@ -53,8 +63,6 @@ spec:
     - ../../../../components/zeroscaler
   dependsOn:
     - name: paperless-database
-    - name: dragonfly-cluster
-      namespace: database
   interval: 1h
   path: ./kubernetes/apps/services/paperless/app
   postBuild:

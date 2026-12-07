@@ -14,29 +14,3 @@ spec:
     namespace: flux-system
   wait: true
   targetNamespace: database
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: dragonfly-cluster
-spec:
-  dependsOn:
-    - name: dragonfly
-  healthCheckExprs:
-    # status.phase constants in the operator: ResourcesCreated, Configuring, RollingUpdate, Ready
-    - apiVersion: dragonflydb.io/v1alpha1
-      kind: Dragonfly
-      current: status.phase == 'Ready'
-  interval: 1h
-  path: ./kubernetes/apps/database/dragonfly/cluster
-  prune: true
-  sourceRef:
-    kind: ExternalArtifact
-    name: dragonfly
-    namespace: flux-system
-  # bound health-check failure to 10m instead of the 1h interval default;
-  # litellm and paperless dependsOn this ks
-  timeout: 10m
-  wait: true
-  targetNamespace: database

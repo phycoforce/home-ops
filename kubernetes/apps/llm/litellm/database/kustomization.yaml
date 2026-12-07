@@ -2,8 +2,4 @@
 # yaml-language-server: $schema=https://json.schemastore.org/kustomization
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-resources:
-  - ./cluster.yaml
-  - ./podmonitor.yaml
-  - ./networkpolicy.yaml
-  - ./networkpolicy-clients.yaml
+# no resources of its own: the Flux Kustomization adds components/dragonfly

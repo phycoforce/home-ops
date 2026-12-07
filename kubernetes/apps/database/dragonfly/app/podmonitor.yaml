@@ -5,9 +5,14 @@ kind: PodMonitor
 metadata:
   name: dragonfly
 spec:
+  # instances live next to their app (components/dragonfly); this feeds the
+  # chart's Grafana dashboard for all of them
+  namespaceSelector:
+    any: true
   selector:
     matchLabels:
-      app: dragonfly
+      app.kubernetes.io/name: dragonfly
+      app.kubernetes.io/part-of: dragonfly
   podTargetLabels: ["app"]
   podMetricsEndpoints:
     - port: admin
