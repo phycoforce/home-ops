@@ -8,10 +8,6 @@ KUBECONFIG = "{{config_root}}/kubeconfig"
 MINIJINJA_CONFIG_FILE = "{{config_root}}/.minijinja.toml"
 TALOSCONFIG = "{{config_root}}/talosconfig"
 
-_.file = [
-  "{{config_root}}/.secrets.env",
-]
-
 [tools]
 "github:home-operations/flate" = "v0.8.2"
 "uv" = "latest"
