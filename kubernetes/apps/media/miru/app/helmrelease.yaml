@@ -31,8 +31,11 @@ spec:
       mode: none
     server:
       trustProxyHeaders: true
-    plex:
-      url: http://plex.media.svc.cluster.local:32400
+    mediaServers:
+      servers:
+        - key: plex
+          type: plex
+          url: http://plex.media.svc.cluster.local:32400
     persistence:
       existingClaim: miru
     httpRoute:
