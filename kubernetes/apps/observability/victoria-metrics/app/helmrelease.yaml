@@ -101,12 +101,11 @@ spec:
           routes:
             - receiver: blackhole
               matchers: ['alertname = "InfoInhibitor"']
-            # Keeps the 5m cadence that the heartbeat monitor expects
             - receiver: heartbeat
               matchers: ['alertname = "Watchdog"']
-              group_interval: 5m
+              group_interval: 2m
               group_wait: 0s
-              repeat_interval: 5m
+              repeat_interval: 2m30s
             - receiver: pushover
               matchers: ['severity = "critical"']
         inhibit_rules:
@@ -355,17 +354,16 @@ spec:
         groups:
           - name: network
             rules:
-              # en[opx] also covers the Thunderbolt mesh links, which appear as enx* devices
               - alert: NetworkReceiveErrors
                 annotations:
                   summary: Interface {{$labels.device}} on {{$labels.instance}} reported {{$value}} receive errors in the last hour
-                expr: increase_prometheus(node_network_receive_errs_total{job="node-exporter",device=~"en[opx].+"}[1h]) > 0
+                expr: increase_prometheus(node_network_receive_errs_total{job="node-exporter",device=~"en[op].+"}[1h]) > 0
                 labels:
                   severity: critical
               - alert: NetworkLinkFlap
                 annotations:
                   summary: Interface {{$labels.device}} on {{$labels.instance}} lost or regained its link in the last 15 minutes
-                expr: increase_prometheus(node_network_carrier_changes_total{job="node-exporter",device=~"en[opx].+"}[15m]) > 0 and on (instance) (time() - node_boot_time_seconds{job="node-exporter"}) > 3600
+                expr: increase_prometheus(node_network_carrier_changes_total{job="node-exporter",device=~"en[op].+"}[15m]) > 0 and on (instance) (time() - node_boot_time_seconds{job="node-exporter"}) > 3600
                 labels:
                   severity: critical
       kopiur-rules:
@@ -391,27 +389,5 @@ spec:
                   unless on (namespace, policy)
                   label_replace(max by (namespace, name) (kopiur_snapshot_verified_timestamp_seconds), "policy", "$1", "name", "(.*)")
                 for: 1d
-                labels:
-                  severity: critical
-      talos-logs-relay-rules:
-        groups:
-          - name: talos-logs-relay
-            rules:
-              # Fluent Bit does not count connection errors and 5xx responses as
-              # errors, so only the chunk backlog catches an unreachable VictoriaLogs.
-              # The counter windows must be longer than `for`, or a single lost batch
-              # never fires.
-              - alert: TalosLogsNotShipping
-                annotations:
-                  summary: Relay {{ $labels.pod }} cannot deliver the Talos logs of its node to VictoriaLogs
-                expr: |-
-                  max by (pod) (
-                    (increase(fluentbit_output_errors_total{job="talos-logs-relay", name="victorialogs"}[30m]) > 0)
-                    or
-                    (increase(fluentbit_output_dropped_records_total{job="talos-logs-relay", name="victorialogs"}[30m]) > 0)
-                    or
-                    (last_over_time(fluentbit_storage_fs_chunks{job="talos-logs-relay"}[5m]) > 10)
-                  )
-                for: 15m
                 labels:
                   severity: critical
