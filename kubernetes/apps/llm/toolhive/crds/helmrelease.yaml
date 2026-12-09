@@ -10,5 +10,5 @@ spec:
     spec:
       url: oci://ghcr.io/stacklok/toolhive/toolhive-operator-crds
       ref:
-        tag: 0.78.0
+        tag: 0.78.1
   interval: 30m
