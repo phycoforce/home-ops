@@ -10,7 +10,7 @@ spec:
     spec:
       url: oci://ghcr.io/victoriametrics/helm-charts/victoria-metrics-k8s-stack
       ref:
-        tag: 0.100.0
+        tag: 0.100.1
   interval: 1h
   valuesFrom:
     - kind: ConfigMap
@@ -21,6 +21,8 @@ spec:
     global:
       image:
         registry: quay.io
+      license:
+        acceptEULA: true
     victoria-metrics-operator:
       crds:
         cleanup:
@@ -208,7 +210,6 @@ spec:
       spec:
         extraArgs:
           downsampling.period: 30d:5m,180d:1h
-          eula: "true"
         resources:
           requests:
             cpu: 150m
