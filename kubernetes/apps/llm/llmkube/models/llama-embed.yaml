@@ -32,7 +32,7 @@ metadata:
 spec:
   modelRef: llama-embed
   replicas: 1
-  image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b13119@sha256:3056c94574162f99d1d7e77f49366575bed481388d0ef56348e9b7409597dd4f
+  image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b13151@sha256:46577a1d625e50aeedfc3793538624e8af71518969a1b3f593a71d18a74e15bf
   podLabels:
     igpu-workload: "true"
   # Hard pin: one LLM per iGPU, sharing ontos's GPU with immich (microservices +
