@@ -15,6 +15,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: it-tools
-    namespace: flux-system
   wait: false
   targetNamespace: services

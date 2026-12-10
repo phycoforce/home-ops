@@ -30,6 +30,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: hermes
-    namespace: flux-system
   wait: false
   targetNamespace: llm

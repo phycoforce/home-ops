@@ -40,7 +40,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: teslamate
-    namespace: flux-system
   targetNamespace: observability
   timeout: 30m
 ---
@@ -64,6 +63,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: teslamate
-    namespace: flux-system
   wait: false
   targetNamespace: observability

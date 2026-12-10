@@ -11,7 +11,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: cloudnative-pg
-    namespace: flux-system
   wait: true
   targetNamespace: database
 ---
@@ -31,7 +30,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: cloudnative-pg
-    namespace: flux-system
   wait: true
   targetNamespace: database
 ---
@@ -49,6 +47,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: cloudnative-pg
-    namespace: flux-system
   wait: true
   targetNamespace: database

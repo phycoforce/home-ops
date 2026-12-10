@@ -15,6 +15,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: gokapi
-    namespace: flux-system
   wait: false
   targetNamespace: services

@@ -11,6 +11,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: smartctl-exporter
-    namespace: flux-system
   wait: false
   targetNamespace: observability

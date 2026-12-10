@@ -12,6 +12,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: external-secrets
-    namespace: flux-system
   wait: true
   targetNamespace: security

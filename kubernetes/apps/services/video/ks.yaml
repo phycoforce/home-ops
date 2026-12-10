@@ -22,6 +22,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: video
-    namespace: flux-system
   wait: false
   targetNamespace: services
