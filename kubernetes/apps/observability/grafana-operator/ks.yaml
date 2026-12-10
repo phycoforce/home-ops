@@ -11,7 +11,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: grafana-operator
-    namespace: flux-system
   targetNamespace: observability
   wait: true
 ---
@@ -35,6 +34,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: grafana-operator
-    namespace: flux-system
   targetNamespace: observability
   wait: false

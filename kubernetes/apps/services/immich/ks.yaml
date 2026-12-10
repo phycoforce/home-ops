@@ -50,7 +50,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: immich
-    namespace: flux-system
   targetNamespace: services
   timeout: 30m
 ---
@@ -80,6 +79,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: immich
-    namespace: flux-system
   wait: false
   targetNamespace: services

@@ -23,6 +23,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: sabnzbd
-    namespace: flux-system
   wait: false
   targetNamespace: download

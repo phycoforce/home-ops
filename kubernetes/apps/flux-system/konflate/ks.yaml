@@ -15,6 +15,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: konflate
-    namespace: flux-system
   targetNamespace: flux-system
   wait: false
