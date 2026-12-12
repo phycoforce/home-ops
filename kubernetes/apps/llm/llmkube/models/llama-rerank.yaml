@@ -29,7 +29,7 @@ metadata:
 spec:
   modelRef: llama-rerank
   replicas: 1
-  image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b13151@sha256:46577a1d625e50aeedfc3793538624e8af71518969a1b3f593a71d18a74e15bf
+  image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b13209@sha256:26e167b6805863311ee5b5c37f53dc6c9a6d65d52d992f6c73efaa644a4d0025
   podLabels:
     igpu-workload: "true"
   # Hard pin: one LLM per iGPU, sharing logos's GPU with plex. Layout table:
