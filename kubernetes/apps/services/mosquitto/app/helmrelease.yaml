@@ -27,10 +27,20 @@ spec:
               # Secret/ConfigMap volume files are symlinks
               MOSQUITTO_UNSAFE_ALLOW_SYMLINKS: "1"
             probes:
-              liveness:
+              # Plain TCP connects, each logged by the broker as a connect and
+              # a disconnect: once a minute rather than the default 10s. The
+              # startup probe holds them off until the broker listens, so a
+              # restart isn't left NotReady (no LB endpoint) for up to 60s.
+              startup:
                 enabled: true
-              readiness:
+                spec:
+                  periodSeconds: 2
+                  failureThreshold: 15
+              liveness: &probes
                 enabled: true
+                spec:
+                  periodSeconds: 60
+              readiness: *probes
             resources:
               requests:
                 cpu: 10m
@@ -63,10 +73,15 @@ spec:
         ports:
           mqtts:
             port: 8883
+    # Secret/ConfigMap files default to 0644, which mosquitto 2.1 warns about
+    # for the password and ACL files and says future versions will refuse.
+    # The files are owned by root with group fsGroup (1001), so group read is
+    # what lets the broker read them; kubelet adds it for fsGroup regardless.
     persistence:
       config:
         type: configMap
         name: mosquitto-configmap
+        defaultMode: 0440
         globalMounts:
           - path: /mosquitto/config
             readOnly: true
@@ -77,12 +92,14 @@ spec:
       passwd:
         type: secret
         name: mosquitto-secret
+        defaultMode: 0440
         globalMounts:
           - path: /mosquitto/secret
             readOnly: true
       tls:
         type: secret
         name: mosquitto-tls
+        defaultMode: 0440
         globalMounts:
           - path: /mosquitto/certs
             readOnly: true
