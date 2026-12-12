@@ -11,6 +11,7 @@ resources:
   - ./paperless/ks.yaml
   - ./it-tools/ks.yaml
   - ./home-assistant/ks.yaml
+  - ./mosquitto/ks.yaml
   - ./karakeep/ks.yaml
   - ./mealie/ks.yaml
   - ./wastebin/ks.yaml
