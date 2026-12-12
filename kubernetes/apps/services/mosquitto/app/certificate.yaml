@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mosquitto
+spec:
+  dnsNames: ["mqtt.${SECRET_DOMAIN}"]
+  # letsencrypt-production uses the ACME "shortlived" profile, so the issued
+  # certificate lives 160h whatever is requested here. Renewal at 2/3 of that
+  # rolls the broker (Reloader) about every 4.5 days.
+  duration: 160h
+  issuerRef:
+    name: letsencrypt-production
+    kind: ClusterIssuer
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  secretName: mosquitto-tls
+  usages:
+    - digital signature
