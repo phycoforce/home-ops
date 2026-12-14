@@ -22,7 +22,7 @@ spec:
           app:
             image:
               repository: ghcr.io/thijsvanloef/palworld-server-docker
-              tag: v2.8.1@sha256:86fc7470949f6fcc931cb6443f61facc79bacc09e3f40d46e628d9e1ef6e56cd
+              tag: v2.8.2@sha256:e00fdb67c15d9796831d26a33580360d87c17a8aefb5bb9d0845977941b74a2b
             env:
               TZ: Europe/London
               ## Container behaviour
