@@ -26,6 +26,7 @@ spec:
               SABNZBD__PORT: &port 80
               SABNZBD__HOST_WHITELIST_ENTRIES: >-
                 {{ .Release.Name }}.${SECRET_DOMAIN}
+              SABNZBD__VERIFY_XFF_HEADER: "1"
               TZ: Europe/London
             probes:
               liveness:
