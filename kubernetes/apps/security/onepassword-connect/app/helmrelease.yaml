@@ -10,15 +10,15 @@ spec:
     spec:
       url: oci://ghcr.io/1password/connect
       ref:
-        tag: 2.4.3
+        tag: 2.4.4
   interval: 1h
   values:
     connect:
       api:
         httpPort: 80
-        imageRepository: ghcr.io/1password/connect-api
+        imageRepository: mirror.gcr.io/1password/connect-api
         serviceMonitor:
           enabled: true
       credentialsName: onepassword-connect-credentials-secret
       sync:
-        imageRepository: ghcr.io/1password/connect-sync
+        imageRepository: mirror.gcr.io/1password/connect-sync
