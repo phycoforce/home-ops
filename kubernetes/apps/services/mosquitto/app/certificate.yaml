@@ -18,5 +18,3 @@ spec:
     size: 256
     rotationPolicy: Always
   secretName: mosquitto-tls
-  usages:
-    - digital signature

@@ -15,8 +15,6 @@ spec:
     size: 256
     rotationPolicy: Always
   secretName: "${SECRET_DOMAIN/./-}-production-tls"
-  usages:
-    - digital signature
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
 apiVersion: cert-manager.io/v1
@@ -34,5 +32,3 @@ spec:
     size: 256
     rotationPolicy: Always
   secretName: "${SECRET_DOMAIN_2/./-}-production-tls"
-  usages:
-    - digital signature
