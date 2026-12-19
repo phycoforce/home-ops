@@ -131,14 +131,14 @@ apiVersion: v1alpha1
 kind: KubeServiceAccountConfig
 issuer:
   privateKey: !!binary {{ certs.k8sserviceaccount.key }}
-  issuerURL: https://10.0.20.250:6443
-# Issuer move to k8s.internal: every API server must accept both issuers before any of them signs with the new one
+  issuerURL: https://k8s.internal:6443
+# Old issuer, still accepted until every pre-switch token has been renewed
 accepted:
   issuers:
-    - https://k8s.internal:6443
-  audiences:
     - https://10.0.20.250:6443
+  audiences:
     - https://k8s.internal:6443
+    - https://10.0.20.250:6443
 ---
 apiVersion: v1alpha1
 kind: KubeTalosAPIAccessConfig
