@@ -14,6 +14,7 @@ customization:
     - security=none                       # Less security, faster puter
     - selinux=0                           # Less security, faster puter
     - talos.auditd.disabled=1             # Less security, faster puter
+    - thunderbolt.host_reset=0            # Thunderbolt Ports | Keep the links the firmware brought up
     - i915.force_probe=!a7a0              # Disable iGPU deviceID for i915
     - xe.force_probe=a7a0                 # Enable iGPU deviceID for xe
     - talos.config.early={{ config_early }}        # Early config
@@ -24,5 +25,6 @@ customization:
       - siderolabs/i915                   # Intel iGPU
       - siderolabs/intel-ucode            # Intel iGPU
       - siderolabs/mei                    # Intel iGPU
+      - siderolabs/nut-client             # UPS Shutdown
       - siderolabs/thunderbolt            # Thunderbolt Ports
       - siderolabs/nfsrahead # NFS Performance
