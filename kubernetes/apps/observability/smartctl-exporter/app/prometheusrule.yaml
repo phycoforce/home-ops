@@ -8,10 +8,12 @@ spec:
   groups:
     - name: smartctl-exporter.rules
       rules:
+        # Joins include `pod`: after a node reboot the old and new exporter pods both
+        # have series for a few minutes, and NVMe names can move to other drives
         - record: smart:device_temperature:current
           expr: |
             smartctl_device_temperature{temperature_type="current"}
-              * on (instance, device) group_left (model_name) smartctl_device
+              * on (instance, device, pod) group_left (model_name) smartctl_device
 
         - record: smart:device_temperature_threshold:warning
           expr: |
@@ -34,7 +36,7 @@ spec:
         - alert: SmartDeviceHighTemperature
           expr: |
             smart:device_temperature:current
-              >= on (instance, device) group_left ()
+              >= on (instance, device, pod) group_left ()
                  smart:device_temperature_threshold:warning
           for: 30m
           annotations:
@@ -47,7 +49,7 @@ spec:
         - alert: SmartDeviceCriticalTemperature
           expr: |
             smart:device_temperature:current
-              >= on (instance, device) group_left ()
+              >= on (instance, device, pod) group_left ()
                  smart:device_temperature_threshold:critical
           for: 15m
           annotations:
