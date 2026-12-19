@@ -15,21 +15,19 @@ machine:
         format: json_lines
   token: {{ trustdinfo.token }}
 cluster:
-  ca:
-    crt: {{ certs.k8s.crt }}
-  clusterName: origin
-  controlPlane:
-    endpoint: https://10.0.20.250:6443
   token: {{ secrets.bootstraptoken }}
 ---
 apiVersion: v1alpha1
 kind: ResolverConfig
+nameservers:
+  - address: 10.0.20.1 # Overrides the merge that keeps Talos's default IPv6 resolvers next to the DHCP one
 hostDNS:
   enabled: true
   forwardKubeDNSToHost: true # Requires Cilium socketLB features
+  logLevel: info
   resolveMemberNames: true
 searchDomains:
-  disableDefault: true # 1.14 derives search domains from the hostname FQDN; keep node resolv.conf clean
+  disableDefault: true # Talos derives search domains from the hostname FQDN; keep node resolv.conf clean
 ---
 apiVersion: v1alpha1
 kind: DiscoveryServiceConfig
@@ -154,6 +152,11 @@ content: |
     device_ownership_from_security_context = true
 ---
 apiVersion: v1alpha1
+kind: KubeClusterConfig
+clusterName: origin
+endpoint: https://k8s.internal:6443
+---
+apiVersion: v1alpha1
 kind: KubeNodeConfig
 nodeIP:
   validSubnets:
@@ -186,3 +189,4 @@ serviceSubnets:
 apiVersion: v1alpha1
 kind: KubePrismConfig
 port: 7445
+readinessCheck: true
