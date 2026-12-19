@@ -78,6 +78,11 @@ spec:
     # Mostly-unique memini/karakeep prompts fill it at ~20 KiB per token.
     - --cache-ram
     - "2048"
+    # --reasoning defaults to auto, which enables Gemma 4 thinking: 1000+ hidden tokens per
+    # call at ~11.5 tok/s blows memini's 60-120s LLM deadlines. memini and karakeep only want
+    # JSON/tags back; a request can still opt in with chat_template_kwargs.enable_thinking.
+    - --reasoning
+    - "off"
   env:
     - name: ZES_ENABLE_SYSMAN
       value: "1"
