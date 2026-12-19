@@ -36,7 +36,6 @@ apiVersion: v1alpha1
 kind: KubeAPIServerConfig
 certExtraSANs:
   - k8s.internal
-  - 10.0.20.250 # Old endpoint; remove once nothing reaches the API by IP
 extraArgs:
   enable-aggregator-routing: "true"
   feature-gates: CrossNamespaceVolumeDataSource=true # kopiur central execution
@@ -132,13 +131,6 @@ kind: KubeServiceAccountConfig
 issuer:
   privateKey: !!binary {{ certs.k8sserviceaccount.key }}
   issuerURL: https://k8s.internal:6443
-# Old issuer, still accepted until every pre-switch token has been renewed
-accepted:
-  issuers:
-    - https://10.0.20.250:6443
-  audiences:
-    - https://k8s.internal:6443
-    - https://10.0.20.250:6443
 ---
 apiVersion: v1alpha1
 kind: KubeTalosAPIAccessConfig
