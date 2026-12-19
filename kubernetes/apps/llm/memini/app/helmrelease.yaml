@@ -38,7 +38,10 @@ spec:
               MEMINI_EMBED_MAX_CONCURRENCY: "2"
               MEMINI_EMBED_QUERY_PREFIX: "Instruct: Given a user message, retrieve relevant past memories\nQuery: "
               MEMINI_RECALL_EMBED_TIMEOUT: 5s
-              MEMINI_LLM_BASE_URL: http://litellm.llm.svc.cluster.local:4000
+              # Direct to llama-server, keyless: since v0.7.46 (openai-go v4) memini refuses to
+              # send any Authorization header over plain HTTP to a non-loopback host, so the
+              # LiteLLM master key can't be used in-cluster.
+              MEMINI_LLM_BASE_URL: http://llama-gemma4-e4b.llm.svc.cluster.local:8080/v1
               MEMINI_LLM_MODEL: gemma4_e4b
               MEMINI_RERANK: http://llama-rerank.llm.svc.cluster.local:8080/v1
               MEMINI_RERANK_MODEL: qwen3-reranker
@@ -87,6 +90,12 @@ spec:
     persistence:
       data:
         existingClaim: memini
+      # The SQLite driver writes temp files to os.TempDir(); on the read-only root
+      # they fail as "sqlite3: disk I/O error" (fsck, decay sweep, short-term cap).
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
     route:
       main:
         enabled: true
