@@ -16,7 +16,7 @@ printf '%s\n' "$config" | talosctl -n "$usage_node" apply-config -f /dev/stdin "
 description = "Write a talosconfig from the Talos secrets bundle"
 run = '''
 secrets="$(mise run //talos:secrets)"
-talosctl gen config origin https://10.0.20.250:6443 --with-secrets /dev/stdin \
+talosctl gen config origin https://k8s.internal:6443 --with-secrets /dev/stdin \
     --output-types talosconfig --output "$TALOSCONFIG" --force <<<"$secrets"
 basename -s .yaml.j2 nodes/controlplane/*.yaml.j2 | xargs talosctl config endpoint
 basename -s .yaml.j2 nodes/*/*.yaml.j2 | xargs talosctl config node
