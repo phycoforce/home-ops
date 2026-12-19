@@ -43,6 +43,9 @@ spec:
               # LiteLLM master key can't be used in-cluster.
               MEMINI_LLM_BASE_URL: http://llama-gemma4-e4b.llm.svc.cluster.local:8080/v1
               MEMINI_LLM_MODEL: gemma4_e4b
+              # gemma4_e4b drops slots in a positional 20-score array (returned 10 of 20),
+              # which loses the whole batch; 5 per call keeps it countable.
+              MEMINI_ASSESS_BATCH: "5"
               MEMINI_RERANK: http://llama-rerank.llm.svc.cluster.local:8080/v1
               MEMINI_RERANK_MODEL: qwen3-reranker
               MEMINI_RERANK_MAX_CONCURRENCY: "2"
