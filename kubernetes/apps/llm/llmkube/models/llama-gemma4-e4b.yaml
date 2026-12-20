@@ -31,7 +31,7 @@ metadata:
 spec:
   modelRef: llama-gemma4-e4b
   replicas: 1
-  image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b13499@sha256:0c0197ce4c7f9fdf6f5fb75dd5092d9826e052fa935c4e2bb6f335ef819baf5b
+  image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b13537@sha256:192ec67a88dec828f5715ca8bc7bf220c482bbf976662b2744cd8358026ac2a6
   podLabels:
     igpu-workload: "true"
   # Hard pin: one LLM per iGPU, and no app is pinned to pneuma, so the main chat
