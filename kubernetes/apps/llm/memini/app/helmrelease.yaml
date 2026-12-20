@@ -46,6 +46,10 @@ spec:
               # gemma4_e4b drops slots in a positional 20-score array (returned 10 of 20),
               # which loses the whole batch; 5 per call keeps it countable.
               MEMINI_ASSESS_BATCH: "5"
+              # Session-capture distill batches use this bound (default 60s); gemma4_e4b needs
+              # 78-102 s for a large batch, so those failed. 120s matches MEMINI_LLM_TIMEOUT's
+              # default, which caps every HTTP call anyway. Consolidation's 60 s is hard-coded.
+              MEMINI_DISTILL_TIMEOUT: 120s
               MEMINI_RERANK: http://llama-rerank.llm.svc.cluster.local:8080/v1
               MEMINI_RERANK_MODEL: qwen3-reranker
               MEMINI_RERANK_MAX_CONCURRENCY: "2"

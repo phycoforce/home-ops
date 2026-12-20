@@ -4,9 +4,11 @@ kind: Model
 metadata:
   name: llama-gemma4-e4b
 spec:
-  source: https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/main/gemma-4-E4B-it-Q4_K_M.gguf
+  # QAT build (3.9 GiB): on this iGPU it prefills ~33% and generates ~11% faster than the
+  # plain Q4_K_M, with the same consolidation and scoring quality (memini benchmark, #3698).
+  source: https://huggingface.co/unsloth/gemma-4-E4B-it-qat-GGUF/resolve/main/gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf
   format: gguf
-  quantization: Q4_K_M
+  quantization: UD-Q4_K_XL
   hardware:
     accelerator: vulkan
     gpu:
@@ -39,16 +41,31 @@ spec:
   # this model stays Pending instead of stacking onto another already-shared iGPU.
   nodeSelector:
     kubernetes.io/hostname: pneuma
-  contextSize: 131072
+  # One pool shared by both slots (--kv-unified). The largest real request over 7 days was
+  # 11.8k tokens (memini consolidation, karakeep articles), so 32768 is plenty.
+  contextSize: 32768
   parallelSlots: 2
-  flashAttention: true
   batchSize: 1024
   uBatchSize: 512
   extraArgs:
     - --alias
     - gemma4_e4b
     - --mmproj-url
-    - https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/main/mmproj-F16.gguf
+    - https://huggingface.co/unsloth/gemma-4-E4B-it-qat-GGUF/resolve/main/mmproj-F16.gguf
+    # Flash attention is slower here: Xe-LP has no matrix cores, so llama.cpp falls back to
+    # a scalar FA shader (~10 s slower per memini consolidation). llmkube only emits the flag
+    # when flashAttention is true, and llama.cpp's default (auto) turns it on, so say off.
+    - --flash-attn
+    - "off"
+    # Draft from n-grams already in the context: memini's JSON replies copy memory text from
+    # the prompt. Looser than the defaults (match 24, min 48), which drafted too rarely.
+    # Consolidation 28.9/30.8/36.1 s -> 24.4/26.0/31.7 s; no extra model or memory.
+    - --spec-type
+    - ngram-mod
+    - --spec-ngram-mod-n-match
+    - "16"
+    - --spec-ngram-mod-n-min
+    - "8"
     - --fit
     - "off"
     - --cont-batching
