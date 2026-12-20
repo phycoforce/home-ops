@@ -48,7 +48,8 @@ spec:
                     secretKeyRef:
                       name: immich-postgres-app
                       key: password
-                IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning.services.svc.cluster.local:3003
+                # env-set config overrides the admin UI value and locks that field
+                IMMICH_CONFIG_MACHINE_LEARNING_URLS: http://immich-machine-learning.services.svc.cluster.local:3003
                 REDIS_HOSTNAME: immich-dragonfly.services.svc.cluster.local
                 REDIS_PASSWORD:
                   valueFrom:
@@ -243,6 +244,16 @@ spec:
           machine-learning:
             app:
               - path: /dev/shm
+      # server cache dir (ephemeral, re-downloadable); the read-only rootfs would
+      # fail its first write without a mount
+      app-cache:
+        type: emptyDir
+        advancedMounts:
+          immich:
+            app: &appCacheMounts
+              - path: /cache
+          microservices:
+            app: *appCacheMounts
       tmp:
         type: emptyDir
         globalMounts:
