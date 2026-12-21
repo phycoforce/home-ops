@@ -9,9 +9,10 @@
 
 # Main model: Claude Sonnet 5.5 on the Claude Max plan's usage limits, through
 # the claude-subscription-directsdk provider plugin (installed by the init
-# container). Every model call runs the pinned `claude -p` as the Max account
-# logged in once with `claude auth login`; there is no API key, and the plugin
-# refuses to start with any ANTHROPIC_* key in the environment.
+# container). Every model call runs the pinned `claude -p` as the Max account,
+# signed in by the one-year CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`
+# (hermes-secret); there is no API key, and the plugin refuses to start with
+# any ANTHROPIC_* key in the environment.
 model:
   provider: claude-subscription-directsdk-experimental
   default: claude-sonnet-5-5
