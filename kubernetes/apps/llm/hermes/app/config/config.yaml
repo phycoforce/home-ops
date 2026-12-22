@@ -15,7 +15,7 @@
 # any ANTHROPIC_* key in the environment.
 model:
   provider: claude-subscription-directsdk-experimental
-  default: claude-sonnet-5-5
+  default: claude-sonnet-5-6
   # The route is 1M. Capped so a long-lived chat session compresses (at 50%
   # of this) before every turn re-sends a huge context against the plan's
   # limits; raise it if compression bites too early.
