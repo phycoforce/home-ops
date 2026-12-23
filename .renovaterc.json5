@@ -17,6 +17,11 @@
   rebaseWhen: "conflicted",
   packageRules: [
     {
+      description: "Annotated Talos pins default to semver-coerced, which treats a pre-release and its final release as equal",
+      matchDatasources: ["custom.talos-factory"],
+      versioning: "semver",
+    },
+    {
       description: "Claude Code ships near-daily: bump the CLI pinned in hermes weekly, and only to releases 3+ days old so a pulled one is never proposed",
       matchDatasources: ["npm"],
       matchPackageNames: ["@anthropic-ai/claude-code"],
