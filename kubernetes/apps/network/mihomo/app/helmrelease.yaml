@@ -21,7 +21,7 @@ spec:
           app:
             image:
               repository: docker.io/metacubex/mihomo
-              tag: v1.19.35@sha256:7f176a7a6d3f7b6a96aef3c3c811962c58e95e2508f30f6d5fc4a1d9f5936c40
+              tag: v1.19.36@sha256:56cc59a16cd78486be9d02b48a3d43ce2581c49e3392f16022ce8b79a6599cfd
             args: ["-d", "/config"]
             securityContext:
               allowPrivilegeEscalation: false
