@@ -10,7 +10,7 @@ spec:
     spec:
       url: oci://ghcr.io/hononeko/charts/miru
       ref:
-        tag: 2.10.0
+        tag: 2.11.0
   interval: 1h
   values:
     workload:
@@ -32,6 +32,9 @@ spec:
     server:
       trustProxyHeaders: true
     mediaServers:
+      features:
+        music:
+          enabled: true
       servers:
         - key: plex
           type: plex
