@@ -13,8 +13,11 @@ spec:
         tag: 0.8.3
   interval: 1h
   values:
+    service:
+      registry:
+        nodePort: 30020 # talos/cluster.yaml.j2 points the registry mirror at this port
     spegel:
-      appendMirrors: true
+      containerdMirrorAdd: false # Talos owns the mirror config, see RegistryMirrorConfig in talos/cluster.yaml.j2
       containerdSock: /run/containerd/containerd.sock
       containerdRegistryConfigPath: /etc/cri/conf.d/hosts
     serviceMonitor:
