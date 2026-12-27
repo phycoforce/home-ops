@@ -33,6 +33,8 @@ spec:
       spec:
         securityContext:
           fsGroup: 1001
+          supplementalGroups:
+            - 0 # containerd.sock belongs to root:root
         containers:
           - name: runner
             image: ghcr.io/home-operations/actions-runner:2.339.1@sha256:134b7ee276b3f4aa1dc2b5284355605110fea03d3517a21d9b14838b1e52a1dc
@@ -41,16 +43,14 @@ spec:
             env:
               - name: ACTIONS_RUNNER_REQUIRE_JOB_CONTAINER
                 value: "false"
-              - name: NODE
-                valueFrom:
-                  fieldRef:
-                    fieldPath: status.hostIP
+              - name: IMAGE_SERVICE_ENDPOINT
+                value: unix:///run/containerd/containerd.sock
             volumeMounts:
-              - mountPath: /var/run/secrets/talos.dev
-                name: talos
-                readOnly: true
+              - mountPath: /run/containerd/containerd.sock
+                name: containerd
         serviceAccountName: *name
         volumes:
-          - name: talos
-            secret:
-              secretName: *name
+          - name: containerd
+            hostPath:
+              path: /run/containerd/containerd.sock
+              type: Socket
