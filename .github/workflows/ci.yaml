@@ -17,6 +17,8 @@ permissions:
   contents: read
 
 env:
+  # renovate: datasource=github-releases depName=kubernetes-sigs/cri-tools
+  CRICTL_VERSION: "1.38.0"
   # cloudflared substitutes from this bootstrap Secret, which flate cannot see
   # in kubernetes/apps. It only holds a 1Password reference.
   FLATE_SUPPLY: ./bootstrap/kustomize/network/secret.yaml
@@ -85,7 +87,7 @@ jobs:
         env:
           IMAGE: ${{ matrix.image }}
           MISE_GITHUB_TOKEN: ${{ github.token }}
-        run: mise exec "talosctl@${TALOS_VERSION}" -- talosctl --nodes "$NODE" image pull "$IMAGE"
+        run: mise exec "crictl@${CRICTL_VERSION}" -- crictl pull "$IMAGE"
 
   talos:
     name: Talos
