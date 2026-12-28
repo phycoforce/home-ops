@@ -23,25 +23,8 @@ spec:
             env:
               HF_HUB_DISABLE_TELEMETRY: "1"
               TZ: Europe/London
-              WYO_WHISPER_COMPUTE_TYPE: int8
               WYO_WHISPER_CPU_THREADS: "4"
-              # Names the model should expect to hear. Keep numbers and actions
-              # out: a model can copy them over what was really said.
-              WYO_WHISPER_INITIAL_PROMPT: >-
-                Voice commands for a smart home in England.
-                What is the thermostat set to?
-                Names: thermostat, heating, hallway, landing, living room,
-                office, lights, timer, shopping list,
-                car charging, bump charge, soundbar, TV, Roomba,
-                washing machine, tumble dryer, Jolly, Relax, Concentrate,
-                Energize, Nightlight, Savanna sunset, Arctic aurora,
-                Under the tree.
               WYO_WHISPER_LANGUAGE: en
-              WYO_WHISPER_MODEL: small.en
-              # The default model ignores the prompt
-              WYO_WHISPER_STT_LIBRARY: faster-whisper
-              # Without this, background noise can come back as made-up text
-              WYO_WHISPER_VAD_FILTER: "true"
             probes:
               liveness:
                 enabled: true
