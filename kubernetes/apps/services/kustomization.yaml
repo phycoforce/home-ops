@@ -18,5 +18,6 @@ resources:
   - ./video/ks.yaml
   - ./immich/ks.yaml
   - ./gokapi/ks.yaml
+  - ./voiceprint/ks.yaml
   - ./wyoming-piper/ks.yaml
   - ./wyoming-whisper/ks.yaml

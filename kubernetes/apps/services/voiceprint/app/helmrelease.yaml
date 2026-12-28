@@ -1,0 +1,88 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app voiceprint
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.5.1
+  interval: 1h
+  values:
+    controllers:
+      voiceprint:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/huskerminion/voiceprint
+              tag: 0.1.1@sha256:c08b57e4dce564c6515d1b3c62069ee12f37ae92c836d7f2d455d48e17ff8223
+            env:
+              TZ: Europe/London
+              VOICEPRINT_ADVERTISE: voiceprint.services.svc.cluster.local
+              VOICEPRINT_HA_URL: http://home-assistant.services.svc.cluster.local:8123
+              VOICEPRINT_PORT: &wyomingPort 10301
+              VOICEPRINT_STT_HOST: wyoming-whisper.services.svc.cluster.local
+              VOICEPRINT_STT_PORT: 10300
+              VOICEPRINT_WEB_PORT: &httpPort 10302
+            envFrom:
+              - secretRef:
+                  name: voiceprint-secret
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+            resources:
+              requests:
+                cpu: 10m
+                memory: 192Mi
+              limits:
+                memory: 512Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+    defaultPodOptions:
+      # A service called voiceprint would otherwise set VOICEPRINT_* variables
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        fsGroupChangePolicy: OnRootMismatch
+    persistence:
+      data:
+        existingClaim: *app
+      tmpfs:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+            subPath: tmp
+    route:
+      app:
+        annotations:
+          gatus.home-operations.com/endpoint: |-
+            conditions: ["[STATUS] == 401"]
+        hostnames: ["{{ .Release.Name }}.${SECRET_DOMAIN}"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: *httpPort
+    service:
+      app:
+        ports:
+          wyoming:
+            port: *wyomingPort
+            primary: true
+          http:
+            port: *httpPort
