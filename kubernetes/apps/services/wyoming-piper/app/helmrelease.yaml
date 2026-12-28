@@ -1,0 +1,85 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app wyoming-piper
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.5.1
+  interval: 1h
+  values:
+    controllers:
+      wyoming-piper:
+        containers:
+          app:
+            image: &image
+              repository: mirror.gcr.io/rhasspy/wyoming-piper
+              tag: 2.5.7@sha256:c20e2b4db66e4deafab706bc9200243f6848e87d42e17aa9c7c22b7f8b9d7020
+            args: ["--voice", "hal"]
+            env:
+              TZ: Europe/London
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              # The port only opens once the voice is loaded
+              startup:
+                enabled: true
+                spec:
+                  periodSeconds: 5
+                  failureThreshold: 60
+            resources:
+              requests:
+                cpu: 10m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+        initContainers:
+          # The HAL 9000 voice is not in Piper's catalog, so fetch it at a pinned
+          # commit. It is only downloaded again if the checksums stop matching.
+          hal-voice:
+            image: *image
+            command: ["/bin/bash", "-c"]
+            args:
+              - |
+                set -eu
+                cd /data
+                url=https://huggingface.co/campwill/HAL-9000-Piper-TTS/resolve/5ad905a1f42cb33364df9d3856491bca8738b9fa
+                sums="0e08c82dc027bc72b8b839324801709e205e8c201ccae171b92e37a664d94361  hal.onnx
+                cb6f82c03fc9e6db1f3b6978b9601bab9854f92c40d3a0681501944b8c26745e  hal.onnx.json"
+                echo "$sums" | sha256sum --check --status 2>/dev/null && exit 0
+                for file in hal.onnx hal.onnx.json; do
+                  /usr/src/.venv/bin/python3 -c 'import sys, urllib.request as r; r.urlretrieve(*sys.argv[1:])' "$url/$file" "$file"
+                done
+                echo "$sums" | sha256sum --check
+            securityContext: *securityContext
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        fsGroupChangePolicy: OnRootMismatch
+    persistence:
+      data:
+        existingClaim: *app
+      tmpfs:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+            subPath: tmp
+    service:
+      app:
+        ports:
+          wyoming:
+            port: 10200
