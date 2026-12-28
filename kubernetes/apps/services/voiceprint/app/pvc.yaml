@@ -1,0 +1,14 @@
+---
+# Voiceprints and a log of commands. Not backed up on purpose: teaching it a
+# voice again takes a few minutes, and voice data stays out of the backups.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: voiceprint
+  namespace: services
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: ceph-block
+  resources:
+    requests:
+      storage: 1Gi
