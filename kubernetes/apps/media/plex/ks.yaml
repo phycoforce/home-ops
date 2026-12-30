@@ -19,7 +19,7 @@ spec:
   postBuild:
     substitute:
       APP: plex
-      KOPIUR_CAPACITY: 15Gi
+      KOPIUR_CAPACITY: 30Gi
     substituteFrom:
       - name: cluster-secrets
         kind: Secret
